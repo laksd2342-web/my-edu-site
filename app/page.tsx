@@ -6,7 +6,7 @@ export default function Home() {
   ];
 
   return (
-    <main className="min-h-screen bg-slate-50 p-8">
+    <main className="min-h-screen bg-gradient-to-tr from-amber-50 via-emerald-50 to-teal-100 p-8">
       <div className="max-w-4xl mx-auto">
         <header className="mb-10 text-center">
           <h1 className="text-3xl font-bold text-slate-800 mb-2">
