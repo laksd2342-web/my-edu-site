@@ -1,147 +1,336 @@
+"use client";
+
+import { useState } from "react";
+
+type Material = {
+  id: number;
+  title: string;
+  unit: string;
+  type: "슬라이드" | "웹앱";
+  subInfo: string;
+  thumbnail?: string; // public/images/ 폴더에 넣은 이미지 경로 (예: "/images/thumb1.png")
+  badge: string;
+  link: string;
+  featured?: boolean;
+};
+
 export default function Home() {
+  const [selectedUnit, setSelectedUnit] = useState<string>("전체");
+  const [selectedType, setSelectedType] = useState<string>("전체");
+
   const units = [
+    "1단원. 제조 기술",
+    "2단원. 건설 기술",
+    "3단원. 통신 기술",
+    "4단원. 수송 기술",
+    "5단원. 생명 기술",
+    "6. 담임용 웹앱",
+  ];
+
+  // 수업 자료 데이터 (여기에 자료를 계속 추가하시면 됩니다)
+  const materials: Material[] = [
     {
       id: 1,
-      title: "1단원. 제조 기술",
-      desc: "제품의 설계와 제작 과정 이해",
-      slides: [
-        { name: "1-1. 제조 기술의 세계", link: "#" },
-        { name: "1-2. 제품 설계와 제작", link: "#" },
-      ],
-      webapps: [
-        { name: "제조 공정 시뮬레이션", link: "#" },
-      ],
+      title: "제품의 설계와 제작 · 1~5차시 수업",
+      unit: "1단원. 제조 기술",
+      type: "슬라이드",
+      subInfo: "슬라이드 · 제조 기술",
+      thumbnail: "",
+      badge: "제조",
+      link: "#",
+      featured: true,
     },
     {
       id: 2,
-      title: "2단원. 건설 기술",
-      desc: "건설 구조물의 원리와 친환경 건축",
-      slides: [
-        { name: "2-1. 건설 기술의 이해", link: "#" },
-        { name: "2-2. 구조물의 설계와 시공", link: "#" },
-      ],
-      webapps: [
-        { name: "교량 하중 실험 웹앱", link: "#" },
-      ],
+      title: "3D 재료 실험실 시뮬레이션",
+      unit: "1단원. 제조 기술",
+      type: "웹앱",
+      subInfo: "웹앱 · 재료의 특성과 활용",
+      thumbnail: "",
+      badge: "웹앱",
+      link: "#",
+      featured: true,
     },
     {
       id: 3,
-      title: "3단원. 통신 기술",
-      desc: "정보 통신의 발달과 미디어 활용",
-      slides: [
-        { name: "3-1. 정보 통신 기술의 원리", link: "#" },
-        { name: "3-2. 미디어와 정보 보안", link: "#" },
-      ],
-      webapps: [
-        { name: "이진수 암호 해독기", link: "#" },
-      ],
+      title: "건설 구조물의 원리와 친환경 건축",
+      unit: "2단원. 건설 기술",
+      type: "슬라이드",
+      subInfo: "슬라이드 · 건설 기술",
+      thumbnail: "",
+      badge: "건설",
+      link: "#",
+      featured: true,
     },
     {
       id: 4,
-      title: "4단원. 수송 기술",
-      desc: "수송 수단의 원리와 미래 모빌리티",
-      slides: [
-        { name: "4-1. 수송 수단의 발달", link: "#" },
-        { name: "4-2. 친환경 미래 수송", link: "#" },
-      ],
-      webapps: [
-        { name: "작용·반작용 로켓 실험", link: "#" },
-      ],
+      title: "교량 하중 버티기 실험실",
+      unit: "2단원. 건설 기술",
+      type: "웹앱",
+      subInfo: "웹앱 · 구조물 설계 실습",
+      thumbnail: "",
+      badge: "웹앱",
+      link: "#",
+      featured: true,
     },
     {
       id: 5,
-      title: "5단원. 생명 기술",
-      desc: "생명 기술의 활용과 적정 기술 탐구",
-      slides: [
-        { name: "5-1. 생명 기술의 활용", link: "#" },
-        { name: "5-2. 생명 윤리와 적정 기술", link: "#" },
-      ],
-      webapps: [
-        { name: "적정 기술 아이디어 보드", link: "#" },
-      ],
+      title: "정보 통신의 발달과 미디어 보안",
+      unit: "3단원. 통신 기술",
+      type: "슬라이드",
+      subInfo: "슬라이드 · 통신 기술",
+      thumbnail: "",
+      badge: "통신",
+      link: "#",
+      featured: true,
     },
     {
       id: 6,
-      title: "6. 담임용 웹앱",
-      desc: "학급 운영 도구 및 학생 활동 지원",
-      slides: [
-        { name: "학급 안내 및 조회·종례 자료", link: "#" },
-      ],
-      webapps: [
-        { name: "자리 배치 / 랜덤 뽑기", link: "#" },
-        { name: "수업 타이머 & 발표 도우미", link: "#" },
-      ],
+      title: "이진수 암호 해독기",
+      unit: "3단원. 통신 기술",
+      type: "웹앱",
+      subInfo: "웹앱 · 디지털 신호 이해",
+      thumbnail: "",
+      badge: "웹앱",
+      link: "#",
+      featured: true,
+    },
+    {
+      id: 7,
+      title: "수송 수단의 발달과 미래 모빌리티",
+      unit: "4단원. 수송 기술",
+      type: "슬라이드",
+      subInfo: "슬라이드 · 수송 기술",
+      thumbnail: "",
+      badge: "수송",
+      link: "#",
+      featured: true,
+    },
+    {
+      id: 8,
+      title: "수송 타임머신 & 엔진 실험실",
+      unit: "4단원. 수송 기술",
+      type: "웹앱",
+      subInfo: "웹앱 · 동력 발생 원리",
+      thumbnail: "",
+      badge: "웹앱",
+      link: "#",
+      featured: true,
+    },
+    {
+      id: 9,
+      title: "생명 기술의 활용과 적정 기술",
+      unit: "5단원. 생명 기술",
+      type: "슬라이드",
+      subInfo: "슬라이드 · 생명 기술",
+      thumbnail: "",
+      badge: "생명",
+      link: "#",
+      featured: true,
+    },
+    {
+      id: 10,
+      title: "그린시티 에너지 연구소",
+      unit: "5단원. 생명 기술",
+      type: "웹앱",
+      subInfo: "웹앱 · 친환경 에너지",
+      thumbnail: "",
+      badge: "웹앱",
+      link: "#",
+      featured: true,
+    },
+    {
+      id: 11,
+      title: "학급 자리 배치 도우미",
+      unit: "6. 담임용 웹앱",
+      type: "웹앱",
+      subInfo: "도구 · 교사용 학급 운영",
+      thumbnail: "",
+      badge: "담임",
+      link: "#",
+      featured: true,
+    },
+    {
+      id: 12,
+      title: "수업 타이머 & 랜덤 발표 뽑기",
+      unit: "6. 담임용 웹앱",
+      type: "웹앱",
+      subInfo: "도구 · 교실 수업 지원",
+      thumbnail: "",
+      badge: "담임",
+      link: "#",
+      featured: true,
     },
   ];
 
+  // 선택된 단원과 유형에 맞춰 자료 필터링
+  const filteredMaterials = materials.filter((item) => {
+    const matchUnit = selectedUnit === "전체" || item.unit === selectedUnit;
+    const matchType = selectedType === "전체" || item.type === selectedType;
+    return matchUnit && matchType;
+  });
+
   return (
-    <main className="min-h-screen bg-gradient-to-tr from-amber-50 via-emerald-50 to-teal-100 p-8">
-      <div className="max-w-5xl mx-auto">
-        <header className="mb-10 text-center">
-          <h1 className="text-3xl font-bold text-slate-800 mb-2">
-            김선도 선생님의 스마트 교수학습 놀이터
+    <div className="min-h-screen bg-[#f7f7f5] text-slate-800 flex flex-col md:flex-row">
+      {/* 왼쪽 사이드바 */}
+      <aside className="w-full md:w-64 bg-white border-b md:border-b-0 md:border-r border-slate-200 p-5 flex-shrink-0 md:sticky md:top-0 md:h-screen overflow-y-auto">
+        <div className="mb-5">
+          <button
+            onClick={() => {
+              setSelectedUnit("전체");
+              setSelectedType("전체");
+            }}
+            className="text-left"
+          >
+            <h2 className="font-bold text-base text-slate-900">김선도T 수업자료실</h2>
+            <p className="text-xs text-slate-500 mt-0.5">중학교 기술·가정 · 담임업무 모음</p>
+          </button>
+        </div>
+
+        {/* 유형 필터 알약 버튼 */}
+        <div className="flex flex-wrap gap-1.5 mb-5 pb-4 border-b border-slate-100">
+          {["전체", "슬라이드", "웹앱"].map((type) => (
+            <button
+              key={type}
+              onClick={() => setSelectedType(type)}
+              className={`px-2.5 py-1 rounded-full text-xs font-medium transition ${
+                selectedType === type
+                  ? "bg-slate-900 text-white"
+                  : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+              }`}
+            >
+              {type}
+            </button>
+          ))}
+        </div>
+
+        {/* 단원별 목차 */}
+        <nav className="space-y-1">
+          <button
+            onClick={() => setSelectedUnit("전체")}
+            className={`w-full text-left px-3 py-2 rounded-lg text-sm font-medium transition flex items-center justify-between ${
+              selectedUnit === "전체"
+                ? "bg-slate-100 text-slate-900 font-semibold"
+                : "text-slate-600 hover:bg-slate-50"
+            }`}
+          >
+            <span>전체 대표 자료</span>
+            <span className="text-xs text-slate-400">{materials.length}</span>
+          </button>
+
+          <div className="pt-3 pb-1 px-3 text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
+            교과 단원 및 도구
+          </div>
+
+          {units.map((unit) => {
+            const count = materials.filter((m) => m.unit === unit).length;
+            return (
+              <button
+                key={unit}
+                onClick={() => setSelectedUnit(unit)}
+                className={`w-full text-left px-3 py-2 rounded-lg text-sm transition flex items-center justify-between ${
+                  selectedUnit === unit
+                    ? "bg-blue-50 text-blue-700 font-semibold"
+                    : "text-slate-600 hover:bg-slate-50"
+                }`}
+              >
+                <span className="truncate">{unit}</span>
+                <span className="text-xs text-slate-400">{count}</span>
+              </button>
+            );
+          })}
+        </nav>
+      </aside>
+
+      {/* 오른쪽 메인 콘텐츠 영역 */}
+      <main className="flex-1 p-6 md:p-12 max-w-6xl">
+        {/* 상단 타이틀 소개 영역 */}
+        <header className="mb-10 pb-8 border-b border-slate-200">
+          <p className="text-xs font-semibold tracking-widest text-slate-400 uppercase mb-2">
+            TECHNOLOGY CLASS MATERIALS
+          </p>
+          <h1 className="text-3xl md:text-4xl font-extrabold text-slate-900 tracking-tight mb-3">
+            김선도T 수업자료실
           </h1>
-          <p className="text-slate-600">
-            원하는 단원의 수업 슬라이드 또는 실습 웹앱을 선택해 참여해 보세요.
+          <p className="text-slate-600 text-sm md:text-base max-w-2xl leading-relaxed">
+            수업 시간에 실제로 사용하는 슬라이드와 실습 웹앱, 학급 운영 도구를 모았습니다.
+            아래 자료를 둘러보시거나, 왼쪽 목록에서 단원별로 찾아보세요.
+          </p>
+          <p className="text-xs text-slate-400 mt-3">
+            자료 {materials.length}개 · 중학교 기술·가정 · 상시 업데이트
           </p>
         </header>
 
-        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {units.map((unit) => (
-            <div
-              key={unit.id}
-              className="bg-white/90 backdrop-blur-sm p-6 rounded-2xl shadow-sm border border-slate-200 flex flex-col justify-between"
+        {/* 섹션 제목 */}
+        <div className="flex items-center justify-between mb-5">
+          <h2 className="text-lg font-bold text-slate-900">
+            {selectedUnit === "전체" ? "대표 자료" : selectedUnit}
+            {selectedType !== "전체" && ` · ${selectedType}`}
+          </h2>
+          <span className="text-xs text-slate-500">{filteredMaterials.length}개의 자료</span>
+        </div>
+
+        {/* 3열 썸네일 카드 그리드 */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+          {filteredMaterials.map((item) => (
+            <a
+              key={item.id}
+              href={item.link}
+              target={item.link.startsWith("http") ? "_blank" : "_self"}
+              rel="noopener noreferrer"
+              className="group bg-white rounded-xl border border-slate-200 overflow-hidden shadow-xs hover:shadow-md hover:-translate-y-0.5 transition duration-200 flex flex-col"
             >
-              <div>
-                <h2 className="text-xl font-bold text-slate-800 mb-1">{unit.title}</h2>
-                <p className="text-slate-500 text-sm mb-5">{unit.desc}</p>
-
-                {/* 📊 슬라이드 영역 */}
-                <div className="mb-4">
-                  <h3 className="text-xs font-bold uppercase tracking-wider text-blue-600 mb-2">
-                    📊 수업 슬라이드
-                  </h3>
-                  <div className="space-y-1.5">
-                    {unit.slides.map((item, idx) => (
-                      <a
-                        key={idx}
-                        href={item.link}
-                        target={item.link.startsWith("http") ? "_blank" : "_self"}
-                        rel="noopener noreferrer"
-                        className="flex items-center justify-between w-full px-3 py-2 text-sm text-slate-700 bg-blue-50/70 hover:bg-blue-100 rounded-lg transition"
-                      >
-                        <span>{item.name}</span>
-                        <span className="text-blue-600 font-semibold">→</span>
-                      </a>
-                    ))}
+              {/* 상단 16:9 썸네일 미리보기 영역 */}
+              <div className="aspect-video w-full bg-slate-100 border-b border-slate-100 relative overflow-hidden flex items-center justify-center">
+                {item.thumbnail ? (
+                  <img
+                    src={item.thumbnail}
+                    alt={item.title}
+                    className="w-full h-full object-cover group-hover:scale-105 transition duration-300"
+                  />
+                ) : (
+                  /* 썸네일 이미지가 없을 때 표시되는 깔끔한 기본 미리보기 */
+                  <div
+                    className={`w-full h-full flex flex-col items-center justify-center p-4 text-center ${
+                      item.type === "슬라이드"
+                        ? "bg-gradient-to-br from-slate-100 to-blue-50 text-slate-600"
+                        : "bg-gradient-to-br from-slate-800 to-slate-900 text-white"
+                    }`}
+                  >
+                    <span className="text-2xl mb-1.5">
+                      {item.type === "슬라이드" ? "📊" : "💻"}
+                    </span>
+                    <span className="text-xs font-medium opacity-80 line-clamp-1 px-2">
+                      {item.title}
+                    </span>
                   </div>
-                </div>
-
-                {/* 💻 웹앱 영역 */}
-                <div>
-                  <h3 className="text-xs font-bold uppercase tracking-wider text-emerald-600 mb-2">
-                    💻 실습 웹앱
-                  </h3>
-                  <div className="space-y-1.5">
-                    {unit.webapps.map((item, idx) => (
-                      <a
-                        key={idx}
-                        href={item.link}
-                        target={item.link.startsWith("http") ? "_blank" : "_self"}
-                        rel="noopener noreferrer"
-                        className="flex items-center justify-between w-full px-3 py-2 text-sm text-slate-700 bg-emerald-50/70 hover:bg-emerald-100 rounded-lg transition"
-                      >
-                        <span>{item.name}</span>
-                        <span className="text-emerald-600 font-semibold">→</span>
-                      </a>
-                    ))}
-                  </div>
-                </div>
+                )}
               </div>
-            </div>
+
+              {/* 하단 텍스트 정보 영역 */}
+              <div className="p-4 flex items-start justify-between gap-3 flex-1">
+                <div>
+                  <p className="text-[11px] text-slate-400 font-medium mb-1">
+                    {item.subInfo}
+                  </p>
+                  <h3 className="text-sm font-bold text-slate-800 group-hover:text-blue-600 transition leading-snug">
+                    {item.title}
+                  </h3>
+                </div>
+                <span
+                  className={`shrink-0 text-[11px] font-semibold px-2 py-1 rounded-md ${
+                    item.type === "슬라이드"
+                      ? "bg-blue-50 text-blue-600"
+                      : "bg-emerald-50 text-emerald-700"
+                  }`}
+                >
+                  {item.badge}
+                </span>
+              </div>
+            </a>
           ))}
         </div>
-      </div>
-    </main>
+      </main>
+    </div>
   );
 }
