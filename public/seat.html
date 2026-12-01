@@ -1,0 +1,1970 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>반짝 자리 뽑기 🌟 - 교실 자리 배치 프로그램</title>
+  <!-- Google Fonts Outfit & Pretendard CDN -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css" />
+  
+  <style>
+    :root {
+      --primary: #6366f1;
+      --primary-hover: #4f46e5;
+      --primary-light: #e0e7ff;
+      --accent: #f43f5e;
+      --background: #f8fafc;
+      --card-bg: #ffffff;
+      --text: #0f172a;
+      --text-light: #64748b;
+      --border: #e2e8f0;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+      --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+      --shadow-lg: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+      --font: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
+      --desk-wood: #f5efe6;
+      --desk-wood-dark: #e4dcd0;
+    }
+
+    .dark-mode {
+      --background: #0f172a;
+      --card-bg: #1e293b;
+      --text: #f8fafc;
+      --text-light: #94a3b8;
+      --border: #334155;
+      --primary-light: #1e1b4b;
+      --desk-wood: #2a3447;
+      --desk-wood-dark: #374151;
+      --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.3), 0 2px 4px -2px rgb(0 0 0 / 0.3);
+      --shadow-lg: 0 20px 25px -5px rgb(0 0 0 / 0.4), 0 8px 10px -6px rgb(0 0 0 / 0.4);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: var(--font);
+      transition: background-color 0.3s, border-color 0.3s, color 0.3s;
+    }
+
+    body {
+      background-color: var(--background);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Header */
+    header {
+      background-color: var(--card-bg);
+      border-bottom: 1px solid var(--border);
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .logo-container {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .logo-icon {
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 1.5rem;
+      box-shadow: 0 4px 10px rgba(99, 102, 241, 0.3);
+    }
+
+    h1 {
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .btn-circle {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background-color: var(--card-bg);
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+    }
+
+    .btn-circle:hover {
+      background-color: var(--border);
+    }
+
+    /* Container layout */
+    .app-container {
+      display: flex;
+      flex: 1;
+      padding: 1.5rem;
+      gap: 1.5rem;
+      max-width: 1600px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    /* Sidebar controls */
+    .sidebar {
+      width: 360px;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+      flex-shrink: 0;
+    }
+
+    .card {
+      background-color: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.5rem;
+      box-shadow: var(--shadow);
+    }
+
+    .card-title {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 1.25rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 0.5rem;
+    }
+
+    .form-group {
+      margin-bottom: 1rem;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--text-light);
+      margin-bottom: 0.5rem;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+    }
+
+    .input-control {
+      width: 100%;
+      padding: 0.625rem 0.875rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background-color: var(--background);
+      color: var(--text);
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+
+    .input-control:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
+    }
+
+    /* Toggle Switches / Pill Buttons */
+    .pill-selector {
+      display: flex;
+      background-color: var(--background);
+      padding: 0.25rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    .pill-btn {
+      flex: 1;
+      padding: 0.5rem;
+      border: none;
+      background: none;
+      color: var(--text-light);
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      border-radius: 6px;
+      text-align: center;
+    }
+
+    .pill-btn.active {
+      background-color: var(--card-bg);
+      color: var(--primary);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Excluded list quick selection grid */
+    .student-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 6px;
+      max-height: 200px;
+      overflow-y: auto;
+      padding: 0.25rem;
+      border: 1px solid var(--border);
+      background-color: var(--background);
+      border-radius: 8px;
+    }
+
+    .student-chip {
+      padding: 0.375rem;
+      border: 1px solid var(--border);
+      background-color: var(--card-bg);
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-align: center;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .clickable-draw-mode {
+      border: 2px dashed var(--warning) !important;
+      animation: pulseWarning 1.5s infinite;
+    }
+    .clickable-draw-mode:hover {
+      background-color: #fef3c7 !important;
+      transform: scale(1.03);
+    }
+    @keyframes pulseWarning {
+      0% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.4); }
+      70% { box-shadow: 0 0 0 8px rgba(245, 158, 11, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0); }
+    }
+
+    .student-chip.excluded {
+      background-color: var(--danger);
+      color: white;
+      border-color: var(--danger);
+      text-decoration: line-through;
+      opacity: 0.75;
+    }
+
+    .student-chip.preassigned {
+      background-color: var(--success);
+      color: white;
+      border-color: var(--success);
+    }
+
+    /* Main Area */
+    .main-content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    /* Control bar */
+    .control-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      align-items: center;
+    }
+
+    .btn {
+      padding: 0.75rem 1.25rem;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background-color: var(--card-bg);
+      color: var(--text);
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .btn:hover {
+      background-color: var(--border);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), #818cf8);
+      color: white;
+      border: none;
+      box-shadow: 0 4px 12px rgba(99, 102, 241, 0.25);
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(135deg, var(--primary-hover), var(--primary));
+    }
+
+    .btn-accent {
+      background: linear-gradient(135deg, var(--accent), #fb7185);
+      color: white;
+      border: none;
+      box-shadow: 0 4px 12px rgba(244, 63, 94, 0.25);
+    }
+
+    .btn-accent:hover {
+      background: linear-gradient(135deg, #e11d48, var(--accent));
+    }
+
+    .btn-secondary {
+      background-color: var(--card-bg);
+      border-color: var(--border);
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    /* Classroom Seating Chart Area */
+    .classroom-view {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      background-color: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 2rem;
+      box-shadow: var(--shadow-lg);
+      position: relative;
+      overflow: auto;
+    }
+
+    .classroom-view.teacher-view {
+      flex-direction: column-reverse;
+    }
+
+    /* Blackboard & Teacher desk */
+    .classroom-front {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 2.5rem;
+      position: relative;
+    }
+
+    .classroom-view.teacher-view .classroom-front {
+      margin-bottom: 0;
+      margin-top: 2.5rem;
+      flex-direction: column-reverse;
+    }
+
+    .blackboard {
+      width: 60%;
+      max-width: 500px;
+      background-color: #1e3a2f; /* Deep chalk green */
+      color: #f1f5f9;
+      border: 8px solid #b45309; /* Wooden border */
+      border-radius: 4px;
+      padding: 0.75rem;
+      text-align: center;
+      font-weight: 800;
+      font-size: 1.15rem;
+      box-shadow: var(--shadow);
+      position: relative;
+    }
+
+    .blackboard::after {
+      content: '';
+      position: absolute;
+      bottom: -6px;
+      left: 5%;
+      width: 90%;
+      height: 4px;
+      background-color: #cbd5e1; /* Chalk ledge */
+      border-radius: 2px;
+    }
+
+    .teacher-desk {
+      width: 120px;
+      height: 45px;
+      background: linear-gradient(180deg, var(--desk-wood-dark), var(--desk-wood));
+      border: 2px solid var(--border);
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-light);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .classroom-back-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-light);
+      letter-spacing: 0.2em;
+      text-align: center;
+      margin-top: 1rem;
+    }
+
+    .classroom-view.teacher-view .classroom-back-label {
+      margin-top: 0;
+      margin-bottom: 1.5rem;
+    }
+
+    /* Grid Layout for Seats */
+    .seat-grid-container {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin-bottom: 2rem;
+      width: 100%;
+    }
+
+    .seat-grid {
+      display: grid;
+      gap: 16px;
+      width: 100%;
+      max-width: 1000px;
+    }
+
+    /* Seat Styling */
+    .seat-card {
+      aspect-ratio: 1.2;
+      background: linear-gradient(135deg, var(--card-bg), var(--background));
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 0.5rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      position: relative;
+      box-shadow: var(--shadow-sm);
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .seat-card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow);
+      border-color: var(--primary);
+    }
+
+    /* Row/Col coordinate indicator */
+    .seat-coord {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--text-light);
+      align-self: flex-start;
+    }
+
+    /* Seat Student Value */
+    .seat-value {
+      font-size: 1.8rem;
+      font-weight: 800;
+      color: var(--primary);
+      margin: auto 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Seat Status Badge */
+    .seat-badge {
+      font-size: 0.65rem;
+      font-weight: 700;
+      padding: 0.15rem 0.4rem;
+      border-radius: 4px;
+      text-transform: uppercase;
+    }
+
+    /* Special Seat States */
+    .seat-card.empty {
+      background: repeating-linear-gradient(
+        45deg,
+        var(--background),
+        var(--background) 10px,
+        var(--border) 10px,
+        var(--border) 20px
+      );
+      border-style: dashed;
+      opacity: 0.6;
+    }
+    .seat-card.empty .seat-value {
+      color: var(--text-light);
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+
+    .seat-card.preassigned {
+      border-color: var(--success);
+      background: linear-gradient(135deg, var(--card-bg), #ecfdf5);
+    }
+    .seat-card.preassigned .seat-value {
+      color: var(--success);
+    }
+    .seat-card.preassigned .seat-badge {
+      background-color: var(--success);
+      color: white;
+    }
+
+    .seat-card.shuffling {
+      animation: shuffleAnim 0.15s infinite alternate;
+      border-color: var(--accent);
+    }
+
+    .seat-card.newly-drawn {
+      animation: popAnim 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    @keyframes shuffleAnim {
+      0% { transform: translate(1px, 1px) rotate(0deg); }
+      100% { transform: translate(-1px, -1px) rotate(1deg); }
+    }
+
+    @keyframes popAnim {
+      0% { transform: scale(0.8); opacity: 0.5; border-color: var(--accent); }
+      50% { transform: scale(1.1); border-color: var(--accent); }
+      100% { transform: scale(1); }
+    }
+
+    /* Grid Row & Col labels (Virtual classroom layout) */
+    .label-cell {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--text-light);
+      background-color: var(--background);
+      border-radius: 6px;
+      padding: 0.25rem;
+      text-align: center;
+    }
+
+    /* Seat Config Modal */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-color: rgba(0, 0, 0, 0.4);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+    }
+
+    .modal {
+      background-color: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      width: 90%;
+      max-width: 440px;
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+      animation: modalSlide 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    @keyframes modalSlide {
+      from { transform: translateY(30px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .modal-header {
+      padding: 1.25rem 1.5rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .modal-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+
+    .modal-body {
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .modal-footer {
+      padding: 1rem 1.5rem;
+      border-top: 1px solid var(--border);
+      background-color: var(--background);
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.5rem;
+    }
+
+    .modal-close {
+      background: none;
+      border: none;
+      color: var(--text-light);
+      font-size: 1.5rem;
+      cursor: pointer;
+    }
+
+    /* Custom Toast Notification */
+    .toast {
+      position: fixed;
+      bottom: 2rem;
+      right: 2rem;
+      background-color: var(--text);
+      color: var(--background);
+      padding: 0.75rem 1.5rem;
+      border-radius: 8px;
+      font-weight: 600;
+      box-shadow: var(--shadow-lg);
+      transform: translateY(100px);
+      opacity: 0;
+      transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+      z-index: 1000;
+    }
+
+    .toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    /* Print Styles */
+    @page {
+      margin: 0; /* Removes browser header/footer text */
+    }
+    @media print {
+      body {
+        background-color: white !important;
+        color: black !important;
+        margin: 1.5cm !important;
+      }
+      header, .sidebar, .control-bar, .modal-overlay, .toast {
+        display: none !important;
+      }
+      .app-container {
+        padding: 0 !important;
+        margin: 0 !important;
+        max-width: 100% !important;
+        display: block !important;
+      }
+      .main-content {
+        display: block !important;
+        padding: 0 !important;
+        width: 100% !important;
+        box-sizing: border-box !important;
+      }
+      .classroom-view {
+        border: none !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+        overflow: visible !important;
+        display: flex !important;
+        flex-direction: column;
+        width: 100% !important;
+      }
+      .classroom-view.teacher-view {
+        flex-direction: column-reverse !important;
+      }
+      .classroom-front {
+        display: flex !important;
+        flex-direction: column;
+        align-items: center !important;
+        width: 100% !important;
+        margin-bottom: 2rem !important;
+      }
+      .classroom-view.teacher-view .classroom-front {
+        margin-bottom: 0 !important;
+        margin-top: 2rem !important;
+        flex-direction: column-reverse !important;
+      }
+      .classroom-back-label {
+        display: block !important;
+        text-align: center !important;
+        width: 100% !important;
+        margin: 2rem auto !important;
+      }
+      .classroom-view.teacher-view .classroom-back-label {
+        margin: 0 auto 2rem auto !important;
+      }
+      .seat-grid-container {
+        display: block !important;
+        width: 100% !important;
+      }
+      .seat-grid {
+        margin: 0 auto !important;
+        width: 100% !important;
+        box-sizing: border-box !important;
+        gap: 8px !important;
+      }
+      .seat-card {
+        border: 2px solid black !important;
+        background: white !important;
+        box-shadow: none !important;
+        color: black !important;
+        page-break-inside: avoid;
+        padding: 0.2rem !important;
+      }
+      .seat-card.empty {
+        background: repeating-linear-gradient(45deg, white, white 10px, #ccc 10px, #ccc 20px) !important;
+      }
+      .seat-card.preassigned {
+        border-color: black !important;
+      }
+      .seat-card.preassigned .seat-value {
+        color: black !important;
+      }
+      .seat-coord {
+        color: black !important;
+      }
+      .blackboard {
+        border: 4px solid black !important;
+        background: white !important;
+        color: black !important;
+        box-shadow: none !important;
+        margin: 0 auto 1rem auto !important;
+      }
+      .teacher-desk {
+        border: 2px solid black !important;
+        background: white !important;
+        color: black !important;
+        margin: 0 auto !important;
+      }
+    }
+
+    /* Responsive */
+    @media (max-width: 1024px) {
+      .app-container {
+        flex-direction: column;
+      }
+      .sidebar {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header>
+    <div class="logo-container">
+      <div class="logo-icon">🌟</div>
+      <div>
+        <h1>반짝 자리 뽑기</h1>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button class="btn-circle" id="theme-toggle" title="다크 모드 전환" onclick="toggleTheme()">🌓</button>
+    </div>
+  </header>
+
+  <!-- App Wrapper -->
+  <div class="app-container">
+    
+    <!-- Sidebar: Configuration Panel -->
+    <aside class="sidebar">
+      
+      <!-- Basic Config -->
+      <div class="card">
+        <div class="card-title">⚙️ 기본 설정</div>
+        
+        <!-- Rows & Cols -->
+        <div class="form-group">
+          <label>교실 크기 (행 x 열)</label>
+          <div class="input-row">
+            <input type="number" id="input-rows" class="input-control" min="1" max="12" value="5" onchange="onGridSizeChange()">
+            <span>행</span>
+            <input type="number" id="input-cols" class="input-control" min="1" max="12" value="6" onchange="onGridSizeChange()">
+            <span>열</span>
+          </div>
+        </div>
+
+        <!-- Student Range -->
+        <div class="form-group">
+          <label>학생 번호 범위 설정</label>
+          <div class="input-row">
+            <input type="number" id="student-start" class="input-control" min="1" value="1" onchange="onStudentRangeChange()">
+            <span>번 부터</span>
+            <input type="number" id="student-end" class="input-control" min="1" value="28" onchange="onStudentRangeChange()">
+            <span>번 까지</span>
+          </div>
+        </div>
+
+        <!-- Roster (명렬표) -->
+        <div class="form-group">
+          <label>명렬표 입력 (선택사항)</label>
+          <p style="font-size: 0.75rem; color: var(--text-light); margin-bottom: 0.5rem;">
+            * 번호 순서대로 이름을 쉼표(,)나 줄바꿈으로 구분해 입력하세요.
+          </p>
+          <textarea id="roster-input" class="input-control" rows="3" placeholder="예: 김철수, 이영희, 박민수..." onchange="onRosterChange()"></textarea>
+        </div>
+
+        <!-- Perspective Selector -->
+        <div class="form-group">
+          <label>자리표 시점</label>
+          <div class="pill-selector">
+            <button class="pill-btn active" id="view-student" onclick="setViewMode('student')" style="line-height: 1.2;">학생 시점<br><span style="font-size: 0.85em; font-weight: normal;">(앞이 위)</span></button>
+            <button class="pill-btn" id="view-teacher" onclick="setViewMode('teacher')" style="line-height: 1.2;">교사 시점<br><span style="font-size: 0.85em; font-weight: normal;">(상하좌우 반전)</span></button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Exclude / Absent Students -->
+      <div class="card">
+        <div class="card-title">🚫 제외 번호 설정 (클릭하여 토글)</div>
+        <div class="form-group">
+          <p style="font-size: 0.75rem; color: var(--text-light); margin-bottom: 0.5rem;">
+            * 결석생 또는 뽑기에서 완전히 제외할 번호를 선택하세요. (빨간색 = 제외됨)
+          </p>
+          <div class="student-grid" id="absent-selector-grid">
+            <!-- Dynamically populated student chips -->
+          </div>
+        </div>
+      </div>
+      
+      <!-- Help Panel -->
+      <div class="card" style="font-size: 0.8rem; color: var(--text-light); line-height: 1.5;">
+        <div class="card-title" style="font-size: 0.85rem; margin-bottom: 0.5rem; padding-bottom: 0.25rem;">💡 이용 팁</div>
+        <p>1. <strong>지정석 설정</strong>: 자리 배치 전, 특정 앞자리나 좌석을 클릭하면 해당 자리에 시력이 안 좋은 학생 등을 미리 지정(고정)하거나 빈 자리(공석)로 만들 수 있습니다.</p>
+        <p style="margin-top: 0.35rem;">2. <strong>링크 공유</strong>: 자리 배치가 끝난 후 '공유 링크 복사'를 누르면 현재의 고정 자리 상태와 배치 완료 결과까지 그대로 보존된 전용 URL이 생성됩니다.</p>
+      </div>
+
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+      
+      <!-- Top Actions Bar -->
+      <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+        <div class="control-bar">
+          <button class="btn btn-primary" onclick="drawAll()">
+            🎲 즉시 뽑기
+          </button>
+          <button class="btn btn-accent" id="btn-draw-seq" onclick="drawSequentialToggle()">
+            🎬 순차 뽑기
+          </button>
+          <button class="btn btn-accent" id="btn-draw-click" style="background-color: var(--warning); color: #1e293b;" onclick="toggleClickDrawMode()">
+            👆 클릭해서 뽑기
+          </button>
+          <button class="btn btn-secondary" onclick="resetDrawResults()">
+            🔄 결과 초기화
+          </button>
+          <button class="btn btn-secondary" style="color: var(--danger); border-color: var(--danger);" onclick="resetAllSettings()">
+            🗑️ 전체 초기화
+          </button>
+        </div>
+        <div class="control-bar">
+          <button class="btn btn-secondary" onclick="copyShareLink()">
+            🔗 공유 링크 복사
+          </button>
+          <button class="btn btn-secondary" onclick="printView('student')">
+            🖨️ 학생시선 인쇄
+          </button>
+          <button class="btn btn-secondary" onclick="printView('teacher')">
+            🖨️ 교사시선 인쇄
+          </button>
+        </div>
+      </div>
+
+      <!-- Seating Chart -->
+      <div class="classroom-view" id="printable-area">
+        
+        <!-- Front of class -->
+        <div class="classroom-front">
+          <div class="blackboard" id="blackboard-title">칠 판 (앞 쪽)</div>
+          <div class="teacher-desk">교 탁</div>
+        </div>
+
+        <!-- Seating Grid -->
+        <div class="seat-grid-container">
+          <div class="seat-grid" id="seat-grid">
+            <!-- Dynamically generated seats -->
+          </div>
+        </div>
+
+        <!-- Back of class label -->
+        <div class="classroom-back-label">뒤 쪽 (문)</div>
+
+      </div>
+
+    </main>
+
+  </div>
+
+  <!-- Seat Settings Modal -->
+  <div class="modal-overlay" id="seat-modal" onclick="closeModal(event)">
+    <div class="modal" onclick="event.stopPropagation()">
+      <div class="modal-header">
+        <h3 class="modal-title" id="modal-seat-title">자리 상세 설정</h3>
+        <button class="modal-close" onclick="closeModal()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label>좌석 종류 선택</label>
+          <div class="pill-selector" style="margin-bottom: 0.75rem;">
+            <button class="pill-btn active" id="type-normal" onclick="setSeatType('normal')">일반석</button>
+            <button class="pill-btn" id="type-empty" onclick="setSeatType('empty')">공석 (비어둠)</button>
+            <button class="pill-btn" id="type-preassigned" onclick="setSeatType('preassigned')">지정석 (고정)</button>
+          </div>
+        </div>
+
+        <div id="preassign-student-selector" style="display: none;">
+          <label style="display: block; font-size: 0.875rem; font-weight: 600; color: var(--text-light); margin-bottom: 0.5rem;">
+            고정할 학생 번호 선택
+          </label>
+          <p style="font-size: 0.75rem; color: var(--text-light); margin-bottom: 0.5rem;">
+            * 다른 자리에 이미 지정되었거나 제외된 번호는 비활성화됩니다.
+          </p>
+          <div class="student-grid" id="modal-student-grid" style="max-height: 180px;">
+            <!-- Modal student grid chips -->
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeModal()">취소</button>
+        <button class="btn btn-primary" onclick="saveSeatSettings()">적용하기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Alert -->
+  <div class="toast" id="toast-message">알림 메시지</div>
+
+  <script>
+    // App State
+    const state = {
+      rows: 5,
+      cols: 6,
+      startNum: 1,
+      endNum: 28,
+      excludedNums: [],
+      preAssignments: {}, // "r,c" -> student number
+      emptySeats: {}, // "r,c" -> true
+      drawnSeats: {}, // "r,c" -> student number
+      viewMode: 'student', // 'student' or 'teacher'
+      theme: 'light',
+      isDrawing: false,
+      seqInterval: null,
+      activeModalSeat: null, // { r, c }
+      tempSeatType: 'normal', // 'normal', 'empty', 'preassigned'
+      tempPreAssignNum: null,
+      roster: [],
+      clickDrawMode: false,
+      clickDrawPool: []
+    };
+
+    function getStudentName(num) {
+      if (state.roster && state.roster.length > 0) {
+        const idx = num - state.startNum;
+        if (idx >= 0 && idx < state.roster.length) {
+          return state.roster[idx];
+        }
+      }
+      return '';
+    }
+
+    // Web Audio Synthesizer for retro premium sounds
+    const sound = {
+      ctx: null,
+      init() {
+        if (!this.ctx) {
+          this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+      },
+      play(freq, type, duration, volume = 0.1) {
+        try {
+          this.init();
+          if (this.ctx.state === 'suspended') {
+            this.ctx.resume();
+          }
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+          
+          gain.gain.setValueAtTime(volume, this.ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + duration);
+          
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          
+          osc.start();
+          osc.stop(this.ctx.currentTime + duration);
+        } catch (e) {
+          console.warn("Audio Context not allowed or unsupported", e);
+        }
+      },
+      tick() {
+        this.play(800, 'triangle', 0.05, 0.05);
+      },
+      lock() {
+        this.play(523.25, 'sine', 0.1, 0.08); // C5
+        setTimeout(() => this.play(659.25, 'sine', 0.15, 0.08), 80); // E5
+      },
+      fanfare() {
+        const notes = [523.25, 659.25, 783.99, 1046.50]; // C5, E5, G5, C6
+        notes.forEach((freq, index) => {
+          setTimeout(() => {
+            this.play(freq, 'triangle', 0.3, 0.1);
+          }, index * 120);
+        });
+      },
+      error() {
+        this.play(220, 'sawtooth', 0.2, 0.1); // A3 buzz
+      }
+    };
+
+    // On Load Initializer
+    window.addEventListener('DOMContentLoaded', () => {
+      // Check for share parameters first
+      if (!loadFromUrl()) {
+        loadFromLocalStorage();
+      }
+      
+      syncFormValues();
+      renderAll();
+      
+      // Theme check
+      if (state.theme === 'dark') {
+        document.body.classList.add('dark-mode');
+      }
+    });
+
+    // Save & Load Functions
+    function saveToLocalStorage() {
+      localStorage.setItem('seat_randomizer_state', JSON.stringify({
+        rows: state.rows,
+        cols: state.cols,
+        startNum: state.startNum,
+        endNum: state.endNum,
+        excludedNums: state.excludedNums,
+        preAssignments: state.preAssignments,
+        emptySeats: state.emptySeats,
+        drawnSeats: state.drawnSeats,
+        viewMode: state.viewMode,
+        theme: state.theme,
+        roster: state.roster
+      }));
+    }
+
+    function loadFromLocalStorage() {
+      const data = localStorage.getItem('seat_randomizer_state');
+      if (data) {
+        try {
+          const parsed = JSON.parse(data);
+          Object.assign(state, parsed);
+        } catch (e) {
+          console.error("Local storage parsing failed", e);
+        }
+      }
+    }
+
+    function serializeState() {
+      const slimData = {
+        r: state.rows,
+        c: state.cols,
+        s: state.startNum,
+        e: state.endNum,
+        x: state.excludedNums,
+        p: state.preAssignments,
+        em: state.emptySeats,
+        d: state.drawnSeats,
+        ro: state.roster
+      };
+      return btoa(unescape(encodeURIComponent(JSON.stringify(slimData))));
+    }
+
+    function loadFromUrl() {
+      const hash = window.location.hash;
+      if (hash.startsWith('#state=')) {
+        try {
+          const base64 = hash.split('#state=')[1];
+          const decoded = JSON.parse(decodeURIComponent(escape(atob(base64))));
+          state.rows = decoded.r || state.rows;
+          state.cols = decoded.c || state.cols;
+          state.startNum = decoded.s || state.startNum;
+          state.endNum = decoded.e || state.endNum;
+          state.excludedNums = decoded.x || [];
+          state.preAssignments = decoded.p || {};
+          state.emptySeats = decoded.em || {};
+          state.drawnSeats = decoded.d || {};
+          state.roster = decoded.ro || [];
+          return true;
+        } catch (e) {
+          console.error("URL state loading failed", e);
+          showToast("공유 링크 분석에 실패했습니다.");
+        }
+      }
+      return false;
+    }
+
+    function copyShareLink() {
+      try {
+        const serialized = serializeState();
+        const shareUrl = `${window.location.origin}${window.location.pathname}#state=${serialized}`;
+        
+        navigator.clipboard.writeText(shareUrl).then(() => {
+          showToast("🔗 공유 링크가 클립보드에 복사되었습니다!");
+          sound.lock();
+        }).catch(err => {
+          console.error("Clipboard copy failed", err);
+          // Fallback to prompt
+          const tempInput = document.createElement("input");
+          tempInput.value = shareUrl;
+          document.body.appendChild(tempInput);
+          tempInput.select();
+          document.execCommand("copy");
+          document.body.removeChild(tempInput);
+          showToast("🔗 링크를 복사하여 공유하세요.");
+        });
+      } catch (e) {
+        showToast("링크 생성 중 에러가 발생했습니다.");
+      }
+    }
+
+    // Sync input controls with state
+    function syncFormValues() {
+      document.getElementById('input-rows').value = state.rows;
+      document.getElementById('input-cols').value = state.cols;
+      document.getElementById('student-start').value = state.startNum;
+      document.getElementById('student-end').value = state.endNum;
+      document.getElementById('roster-input').value = (state.roster || []).join(', ');
+      
+      // Update Pill Button Views
+      document.getElementById('view-student').classList.toggle('active', state.viewMode === 'student');
+      document.getElementById('view-teacher').classList.toggle('active', state.viewMode === 'teacher');
+
+      const classroomView = document.getElementById('printable-area');
+      if (classroomView) {
+        classroomView.classList.toggle('teacher-view', state.viewMode === 'teacher');
+      }
+
+      const blackboard = document.getElementById('blackboard-title');
+      if (blackboard) {
+        if (state.viewMode === 'teacher') {
+          blackboard.textContent = "칠 판 (앞 쪽 - 교사 시선)";
+        } else {
+          blackboard.textContent = "칠 판 (앞 쪽)";
+        }
+      }
+    }
+
+    // UI Render dispatchers
+    function renderAll() {
+      renderGrid();
+      renderAbsentSelector();
+    }
+
+    // Dynamic grid renderer
+    function renderGrid() {
+      const grid = document.getElementById('seat-grid');
+      grid.innerHTML = '';
+
+      // Grid indices setup
+      const rowArr = Array.from({ length: state.rows }, (_, i) => i);
+      const colArr = Array.from({ length: state.cols }, (_, i) => i);
+
+      // Label names
+      const rowLabels = rowArr.map(r => `${r + 1}행`);
+      const colLabels = colArr.map(c => `${c + 1}열`);
+
+      // Teacher view flips columns horizontally AND rows vertically
+      if (state.viewMode === 'teacher') {
+        colArr.reverse();
+        rowArr.reverse();
+      }
+
+      // Total grid items = (rows + 1) for column labels, and (cols + 1) for row labels
+      grid.style.gridTemplateRows = `24px repeat(${state.rows}, 1fr)`;
+      grid.style.gridTemplateColumns = `40px repeat(${state.cols}, 1fr)`;
+
+      // 1. Top-Left empty label spacer
+      const spacer = document.createElement('div');
+      spacer.className = 'label-cell';
+      grid.appendChild(spacer);
+
+      // 2. Render Column Header Labels
+      colArr.forEach(c => {
+        const colLabel = document.createElement('div');
+        colLabel.className = 'label-cell';
+        colLabel.textContent = colLabels[c];
+        grid.appendChild(colLabel);
+      });
+
+      // 3. Render Seating Rows (with Row Labels on Left)
+      rowArr.forEach(r => {
+        // Row label cell
+        const rowLabel = document.createElement('div');
+        rowLabel.className = 'label-cell';
+        rowLabel.textContent = rowLabels[r];
+        grid.appendChild(rowLabel);
+
+        // Seating cards in this row
+        colArr.forEach(c => {
+          const seatId = `${r},${c}`;
+          const isPreassigned = state.preAssignments[seatId] !== undefined;
+          const isEmpty = state.emptySeats[seatId] === true;
+          const occupant = state.drawnSeats[seatId];
+          
+          const seatCard = document.createElement('div');
+          seatCard.className = 'seat-card';
+          seatCard.dataset.row = r;
+          seatCard.dataset.col = c;
+          
+          if (isEmpty) {
+            seatCard.classList.add('empty');
+          } else if (isPreassigned) {
+            seatCard.classList.add('preassigned');
+          }
+
+          // Content display
+          const valEl = document.createElement('div');
+          valEl.className = 'seat-value';
+          
+          let displayNum = null;
+          if (isEmpty) {
+            valEl.textContent = '공석';
+          } else if (isPreassigned) {
+            displayNum = state.preAssignments[seatId];
+          } else if (occupant !== undefined) {
+            displayNum = occupant;
+          } else {
+            valEl.innerHTML = `<span style="font-size: 1.1rem; color: var(--text-light); opacity: 0.4;">미배치</span>`;
+          }
+
+          if (displayNum !== null) {
+            const name = getStudentName(displayNum);
+            if (name) {
+              valEl.innerHTML = `<span style="font-size: 1.2rem; font-weight: 800; color: var(--text); white-space: nowrap; letter-spacing: -0.05em;"><span style="color: var(--primary); font-size: 1rem;">${displayNum}번</span> ${name}</span>`;
+            } else {
+              valEl.textContent = `${displayNum}번`;
+            }
+          }
+          seatCard.appendChild(valEl);
+
+          // Pinned badge for locked seat
+          if (isPreassigned) {
+            const badge = document.createElement('span');
+            badge.className = 'seat-badge';
+            badge.style.backgroundColor = 'var(--success)';
+            badge.style.color = 'white';
+            badge.textContent = '📌 고정';
+            seatCard.appendChild(badge);
+          }
+
+          // Click handler to edit seat properties or draw in click mode
+          seatCard.onclick = () => {
+            if (state.clickDrawMode) {
+              handleSeatClickDraw(r, c);
+            } else {
+              openSeatModal(r, c);
+            }
+          };
+
+          if (state.clickDrawMode && !isEmpty && !isPreassigned && occupant === undefined) {
+            seatCard.classList.add('clickable-draw-mode');
+          }
+
+          grid.appendChild(seatCard);
+        });
+      });
+    }
+
+    // Render quick-select panel of absent/excluded student numbers
+    function renderAbsentSelector() {
+      const grid = document.getElementById('absent-selector-grid');
+      grid.innerHTML = '';
+      
+      const start = parseInt(state.startNum) || 1;
+      const end = parseInt(state.endNum) || 28;
+      
+      // Calculate pre-assigned numbers to show visual distinction
+      const preassignedNums = Object.values(state.preAssignments).map(Number);
+      
+      for (let i = start; i <= end; i++) {
+        const chip = document.createElement('div');
+        chip.className = 'student-chip';
+        chip.textContent = `${i}번`;
+        
+        if (state.excludedNums.includes(i)) {
+          chip.classList.add('excluded');
+        } else if (preassignedNums.includes(i)) {
+          chip.classList.add('preassigned');
+          chip.title = "지정석에 고정된 번호입니다.";
+        }
+        
+        chip.onclick = () => {
+          if (preassignedNums.includes(i)) {
+            showToast("⚠️ 지정석으로 등록된 번호는 직접 제외할 수 없습니다. 지정석을 먼저 해제하세요.");
+            sound.error();
+            return;
+          }
+          toggleExcludedNum(i);
+        };
+        
+        grid.appendChild(chip);
+      }
+    }
+
+    // Exclude student toggle handler
+    function toggleExcludedNum(num) {
+      if (state.isDrawing) return;
+      const idx = state.excludedNums.indexOf(num);
+      if (idx > -1) {
+        state.excludedNums.splice(idx, 1);
+      } else {
+        state.excludedNums.push(num);
+        // If this student was drawn, clear it
+        clearDrawnNum(num);
+      }
+      sound.tick();
+      saveToLocalStorage();
+      renderAll();
+    }
+
+    function clearDrawnNum(num) {
+      for (let key in state.drawnSeats) {
+        if (state.drawnSeats[key] === num) {
+          delete state.drawnSeats[key];
+        }
+      }
+    }
+
+    function onRosterChange() {
+      if (state.isDrawing) return;
+      const text = document.getElementById('roster-input').value;
+      state.roster = text.split(/[\n,]+/).map(n => n.trim()).filter(n => n);
+      saveToLocalStorage();
+      renderAll();
+    }
+
+    // Event Handlers for Sidebar Settings
+    function onGridSizeChange() {
+      if (state.isDrawing) return;
+      const r = Math.min(12, Math.max(1, parseInt(document.getElementById('input-rows').value) || 1));
+      const c = Math.min(12, Math.max(1, parseInt(document.getElementById('input-cols').value) || 1));
+      
+      state.rows = r;
+      state.cols = c;
+      
+      // Filter out pre-assignments and empty seats that fall outside the new boundary
+      Object.keys(state.preAssignments).forEach(key => {
+        const [row, col] = key.split(',').map(Number);
+        if (row >= r || col >= c) {
+          delete state.preAssignments[key];
+        }
+      });
+      Object.keys(state.emptySeats).forEach(key => {
+        const [row, col] = key.split(',').map(Number);
+        if (row >= r || col >= c) {
+          delete state.emptySeats[key];
+        }
+      });
+      Object.keys(state.drawnSeats).forEach(key => {
+        const [row, col] = key.split(',').map(Number);
+        if (row >= r || col >= c) {
+          delete state.drawnSeats[key];
+        }
+      });
+
+      saveToLocalStorage();
+      renderAll();
+    }
+
+    function onStudentRangeChange() {
+      if (state.isDrawing) return;
+      const start = Math.max(1, parseInt(document.getElementById('student-start').value) || 1);
+      const end = Math.max(start, parseInt(document.getElementById('student-end').value) || 1);
+      
+      state.startNum = start;
+      state.endNum = end;
+      
+      // Clean up invalid preAssignments & exclusions
+      state.excludedNums = state.excludedNums.filter(n => n >= start && n <= end);
+      
+      Object.keys(state.preAssignments).forEach(key => {
+        const val = state.preAssignments[key];
+        if (val < start || val > end) {
+          delete state.preAssignments[key];
+        }
+      });
+      
+      Object.keys(state.drawnSeats).forEach(key => {
+        const val = state.drawnSeats[key];
+        if (val < start || val > end) {
+          delete state.drawnSeats[key];
+        }
+      });
+      
+      saveToLocalStorage();
+      renderAll();
+    }
+
+    function setViewMode(mode) {
+      state.viewMode = mode;
+      document.getElementById('view-student').classList.toggle('active', mode === 'student');
+      document.getElementById('view-teacher').classList.toggle('active', mode === 'teacher');
+      
+      const classroomView = document.getElementById('printable-area');
+      if (classroomView) {
+        classroomView.classList.toggle('teacher-view', mode === 'teacher');
+      }
+
+      // Update blackboard text for teacher's view direction
+      const blackboard = document.getElementById('blackboard-title');
+      if (blackboard) {
+        if (mode === 'teacher') {
+          blackboard.textContent = "칠 판 (앞 쪽 - 교사 시선)";
+        } else {
+          blackboard.textContent = "칠 판 (앞 쪽)";
+        }
+      }
+      
+      saveToLocalStorage();
+      renderGrid();
+    }
+
+    function printView(mode) {
+      const originalMode = state.viewMode;
+      if (originalMode !== mode) {
+        setViewMode(mode);
+      }
+      setTimeout(() => {
+        window.print();
+        // Restore original view after print dialog closes
+        if (originalMode !== mode) {
+          setViewMode(originalMode);
+        }
+      }, 100);
+    }
+
+    function toggleTheme() {
+      const body = document.body;
+      if (body.classList.contains('dark-mode')) {
+        body.classList.remove('dark-mode');
+        state.theme = 'light';
+      } else {
+        body.classList.add('dark-mode');
+        state.theme = 'dark';
+      }
+      saveToLocalStorage();
+    }
+
+    // Modal UI Logics
+    function openSeatModal(r, c) {
+      if (state.isDrawing) return;
+      state.activeModalSeat = { r, c };
+      const seatId = `${r},${c}`;
+      
+      document.getElementById('modal-seat-title').textContent = `${r + 1}행 ${c + 1}열 좌석 설정`;
+      
+      // Detect Current Seat State
+      if (state.emptySeats[seatId]) {
+        state.tempSeatType = 'empty';
+        state.tempPreAssignNum = null;
+      } else if (state.preAssignments[seatId] !== undefined) {
+        state.tempSeatType = 'preassigned';
+        state.tempPreAssignNum = state.preAssignments[seatId];
+      } else {
+        state.tempSeatType = 'normal';
+        state.tempPreAssignNum = null;
+      }
+      
+      syncModalPillSelection();
+      renderModalStudentGrid();
+      
+      document.getElementById('seat-modal').style.display = 'flex';
+      sound.tick();
+    }
+
+    function closeModal(event) {
+      document.getElementById('seat-modal').style.display = 'none';
+      state.activeModalSeat = null;
+    }
+
+    function setSeatType(type) {
+      state.tempSeatType = type;
+      syncModalPillSelection();
+      
+      const panel = document.getElementById('preassign-student-selector');
+      if (type === 'preassigned') {
+        panel.style.display = 'block';
+        renderModalStudentGrid();
+      } else {
+        panel.style.display = 'none';
+      }
+      sound.tick();
+    }
+
+    function syncModalPillSelection() {
+      document.getElementById('type-normal').classList.toggle('active', state.tempSeatType === 'normal');
+      document.getElementById('type-empty').classList.toggle('active', state.tempSeatType === 'empty');
+      document.getElementById('type-preassigned').classList.toggle('active', state.tempSeatType === 'preassigned');
+      
+      const panel = document.getElementById('preassign-student-selector');
+      panel.style.display = state.tempSeatType === 'preassigned' ? 'block' : 'none';
+    }
+
+    function renderModalStudentGrid() {
+      const grid = document.getElementById('modal-student-grid');
+      grid.innerHTML = '';
+      
+      const start = parseInt(state.startNum) || 1;
+      const end = parseInt(state.endNum) || 28;
+      
+      // Get all pre-assigned numbers across the ENTIRE classroom, EXCEPT for current seat
+      const currentSeatId = `${state.activeModalSeat.r},${state.activeModalSeat.c}`;
+      const lockedNumbers = [];
+      Object.keys(state.preAssignments).forEach(key => {
+        if (key !== currentSeatId) {
+          lockedNumbers.push(Number(state.preAssignments[key]));
+        }
+      });
+      
+      for (let i = start; i <= end; i++) {
+        const chip = document.createElement('div');
+        chip.className = 'student-chip';
+        chip.textContent = `${i}번`;
+        
+        // Excluded students cannot be chosen
+        const isExcluded = state.excludedNums.includes(i);
+        const isAssignedElsewhere = lockedNumbers.includes(i);
+        
+        if (isExcluded || isAssignedElsewhere) {
+          chip.style.opacity = '0.3';
+          chip.style.cursor = 'not-allowed';
+        } else {
+          if (state.tempPreAssignNum === i) {
+            chip.classList.add('preassigned');
+          }
+          chip.onclick = () => {
+            state.tempPreAssignNum = i;
+            renderModalStudentGrid();
+            sound.tick();
+          };
+        }
+        grid.appendChild(chip);
+      }
+    }
+
+    function saveSeatSettings() {
+      if (!state.activeModalSeat) return;
+      const { r, c } = state.activeModalSeat;
+      const seatId = `${r},${c}`;
+      
+      // Reset this seat's properties first
+      delete state.emptySeats[seatId];
+      delete state.preAssignments[seatId];
+      delete state.drawnSeats[seatId];
+      
+      if (state.tempSeatType === 'empty') {
+        state.emptySeats[seatId] = true;
+      } else if (state.tempSeatType === 'preassigned') {
+        if (!state.tempPreAssignNum) {
+          showToast("⚠️ 고정할 학생 번호를 선택해 주세요.");
+          sound.error();
+          return;
+        }
+        state.preAssignments[seatId] = state.tempPreAssignNum;
+        // Make sure it's removed from general exclusions
+        const idx = state.excludedNums.indexOf(state.tempPreAssignNum);
+        if (idx > -1) state.excludedNums.splice(idx, 1);
+      }
+      
+      sound.lock();
+      saveToLocalStorage();
+      closeModal();
+      renderAll();
+    }
+
+    // DRAW ENGINE (LOTTERY LOGIC)
+    
+    // Core validation and calculation of remaining pool
+    function getGeneralPool() {
+      const start = parseInt(state.startNum) || 1;
+      const end = parseInt(state.endNum) || 28;
+      const pool = [];
+      
+      const preassignedList = Object.values(state.preAssignments).map(Number);
+      
+      for (let i = start; i <= end; i++) {
+        if (!state.excludedNums.includes(i) && !preassignedList.includes(i)) {
+          pool.push(i);
+        }
+      }
+      return pool;
+    }
+
+    function getDrawTargets() {
+      const targets = [];
+      for (let r = 0; r < state.rows; r++) {
+        for (let c = 0; c < state.cols; c++) {
+          const seatId = `${r},${c}`;
+          if (!state.emptySeats[seatId] && state.preAssignments[seatId] === undefined) {
+            targets.push({ r, c, id: seatId });
+          }
+        }
+      }
+      return targets;
+    }
+
+    function shuffleArray(array) {
+      for (let i = array.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [array[i], array[j]] = [array[j], array[i]];
+      }
+      return array;
+    }
+
+    // 🎲 Instant Draw All (일괄 즉시 뽑기)
+    function drawAll() {
+      if (state.isDrawing || state.clickDrawMode) return;
+      
+      const pool = getGeneralPool();
+      const targets = getDrawTargets();
+      
+      if (targets.length === 0) {
+        showToast("⚠️ 일반석이 배정되어 있지 않습니다.");
+        sound.error();
+        return;
+      }
+      
+      if (pool.length > targets.length) {
+        showToast(`⚠️ 자리가 부족합니다! 학생은 ${pool.length}명인데 일반석은 ${targets.length}개입니다.`);
+        sound.error();
+        return;
+      }
+
+      state.isDrawing = true;
+      state.drawnSeats = {}; // Clean previous draw results
+      
+      // Shuffle the student pool
+      const shuffledStudents = shuffleArray([...pool]);
+
+      // Play continuous ticking sounds for animation suspense
+      let tickCount = 0;
+      const totalTicks = 12;
+      const intervalMs = 120;
+      
+      const animationTimer = setInterval(() => {
+        tickCount++;
+        sound.tick();
+        
+        // Show temporary random numbers during draw animation
+        targets.forEach(t => {
+          const card = document.querySelector(`.seat-card[data-row="${t.r}"][data-col="${t.c}"]`);
+          if (card) {
+            card.classList.add('shuffling');
+            const valBox = card.querySelector('.seat-value');
+            const rNum = Math.floor(Math.random() * (state.endNum - state.startNum + 1)) + state.startNum;
+            const rName = getStudentName(rNum);
+            if (rName) {
+              valBox.innerHTML = `<span style="font-size: 1.2rem; font-weight: 800; color: var(--text); white-space: nowrap; letter-spacing: -0.05em;"><span style="color: var(--primary); font-size: 1rem;">${rNum}번</span> ${rName}</span>`;
+            } else {
+              valBox.textContent = `${rNum}번`;
+            }
+          }
+        });
+
+        if (tickCount >= totalTicks) {
+          clearInterval(animationTimer);
+          
+          // Apply final values
+          targets.forEach((t, i) => {
+            const card = document.querySelector(`.seat-card[data-row="${t.r}"][data-col="${t.c}"]`);
+            if (card) {
+              card.classList.remove('shuffling');
+              card.classList.add('newly-drawn');
+              setTimeout(() => card.classList.remove('newly-drawn'), 600);
+            }
+            // Assign student if available, else leave as blank empty representation
+            if (i < shuffledStudents.length) {
+              state.drawnSeats[t.id] = shuffledStudents[i];
+            }
+          });
+          
+          state.isDrawing = false;
+          sound.fanfare();
+          saveToLocalStorage();
+          renderGrid();
+        }
+      }, intervalMs);
+    }
+
+    // 🎬 Sequential Animation Draw (순차 애니메이션 뽑기)
+    function drawSequentialToggle() {
+      if (state.clickDrawMode) return;
+      if (state.isDrawing) {
+        // Pause/stop current drawing
+        clearTimeout(state.seqInterval);
+        if (state.activeSingleTimer) clearInterval(state.activeSingleTimer);
+        state.isDrawing = false;
+        document.getElementById('btn-draw-seq').textContent = "🎬 순차 뽑기";
+        document.getElementById('btn-draw-seq').classList.remove('btn-accent');
+        document.getElementById('btn-draw-seq').classList.add('btn-primary');
+        saveToLocalStorage();
+        renderGrid();
+        return;
+      }
+      
+      // Check pool
+      const pool = getGeneralPool();
+      
+      // Find remaining normal seats that do NOT have drawnSeats occupants
+      const allTargets = getDrawTargets();
+      const emptyTargets = allTargets.filter(t => state.drawnSeats[t.id] === undefined);
+      
+      // Calculate students that haven't been drawn yet
+      const drawnList = Object.values(state.drawnSeats).map(Number);
+      const remainingStudents = pool.filter(n => !drawnList.includes(n));
+
+      if (emptyTargets.length === 0) {
+        showToast("💡 모든 좌석에 이미 학생이 배치되었습니다. 리셋 후 다시 해보세요!");
+        sound.error();
+        return;
+      }
+
+      if (remainingStudents.length === 0) {
+        showToast("💡 뽑을 수 있는 대기 학생 번호가 없습니다.");
+        sound.error();
+        return;
+      }
+
+      state.isDrawing = true;
+      document.getElementById('btn-draw-seq').textContent = "⏹️ 애니메이션 일시정지";
+      document.getElementById('btn-draw-seq').classList.remove('btn-primary');
+      document.getElementById('btn-draw-seq').classList.add('btn-accent');
+      
+      // Shuffle targets and remaining students list to select next randomly
+      const shuffledTargets = shuffleArray([...emptyTargets]);
+      const shuffledStudents = shuffleArray([...remainingStudents]);
+      
+      let step = 0;
+      
+      function drawNextStep() {
+        if (step >= shuffledTargets.length || step >= shuffledStudents.length) {
+          clearInterval(state.seqInterval);
+          state.isDrawing = false;
+          document.getElementById('btn-draw-seq').textContent = "🎬 순차 애니메이션 뽑기";
+          document.getElementById('btn-draw-seq').classList.remove('btn-accent');
+          document.getElementById('btn-draw-seq').classList.add('btn-primary');
+          sound.fanfare();
+          saveToLocalStorage();
+          renderGrid();
+          return;
+        }
+
+        const target = shuffledTargets[step];
+        const student = shuffledStudents[step];
+        
+        const card = document.querySelector(`.seat-card[data-row="${target.r}"][data-col="${target.c}"]`);
+        
+        // Short shuffle animation for this single seat
+        let tick = 0;
+        card.classList.add('shuffling');
+        
+        state.activeSingleTimer = setInterval(() => {
+          tick++;
+          sound.tick();
+          const valBox = card.querySelector('.seat-value');
+          const rNum = Math.floor(Math.random() * (state.endNum - state.startNum + 1)) + state.startNum;
+          const rName = getStudentName(rNum);
+          if (rName) {
+            valBox.innerHTML = `<span style="font-size: 1.2rem; font-weight: 800; color: var(--text); white-space: nowrap; letter-spacing: -0.05em;"><span style="color: var(--primary); font-size: 1rem;">${rNum}번</span> ${rName}</span>`;
+          } else {
+            valBox.textContent = `${rNum}번`;
+          }
+          
+          if (tick >= 6) {
+            clearInterval(state.activeSingleTimer);
+            card.classList.remove('shuffling');
+            card.classList.add('newly-drawn');
+            
+            state.drawnSeats[target.id] = student;
+            const valBoxFinal = card.querySelector('.seat-value');
+            const studentName = getStudentName(student);
+            if (studentName) {
+              valBoxFinal.innerHTML = `<span style="font-size: 1.2rem; font-weight: 800; color: var(--text); white-space: nowrap; letter-spacing: -0.05em;"><span style="color: var(--primary); font-size: 1rem;">${student}번</span> ${studentName}</span>`;
+            } else {
+              valBoxFinal.textContent = `${student}번`;
+            }
+            
+            sound.lock();
+            step++;
+            
+            // Trigger next drawing step after a pause
+            state.seqInterval = setTimeout(drawNextStep, 600);
+          }
+        }, 80);
+      }
+
+      drawNextStep();
+    }
+
+    function resetDrawResults() {
+      if (state.isDrawing) return;
+      if (state.clickDrawMode) toggleClickDrawMode();
+      state.drawnSeats = {};
+      sound.tick();
+      saveToLocalStorage();
+      renderGrid();
+      showToast("🔄 자리 배치 결과가 초기화되었습니다.");
+    }
+
+    function resetAllSettings() {
+      if (state.isDrawing) return;
+      if (confirm("모든 설정과 배치 결과를 초기화하시겠습니까?")) {
+        localStorage.removeItem('seat_randomizer_state');
+        window.location.hash = '';
+        location.reload();
+      }
+    }
+
+    function toggleClickDrawMode() {
+      if (state.isDrawing) return;
+      
+      state.clickDrawMode = !state.clickDrawMode;
+      const btn = document.getElementById('btn-draw-click');
+      
+      if (state.clickDrawMode) {
+        const pool = getGeneralPool();
+        const allTargets = getDrawTargets();
+        const emptyTargets = allTargets.filter(t => state.drawnSeats[t.id] === undefined);
+        
+        const drawnList = Object.values(state.drawnSeats).map(Number);
+        const remainingStudents = pool.filter(n => !drawnList.includes(n));
+        
+        if (emptyTargets.length === 0) {
+          showToast("💡 모든 좌석에 이미 학생이 배치되었습니다.");
+          state.clickDrawMode = false;
+          return;
+        }
+        if (remainingStudents.length === 0) {
+          showToast("💡 뽑을 수 있는 대기 학생 번호가 없습니다.");
+          state.clickDrawMode = false;
+          return;
+        }
+        
+        state.clickDrawPool = shuffleArray([...remainingStudents]);
+        btn.innerHTML = "❌ 클릭 뽑기 종료";
+        btn.style.backgroundColor = "var(--danger)";
+        btn.style.color = "white";
+        showToast("👆 빈 자리를 클릭해서 한 명씩 뽑아보세요!");
+      } else {
+        btn.innerHTML = "👆 클릭해서 뽑기";
+        btn.style.backgroundColor = "var(--warning)";
+        btn.style.color = "#1e293b";
+        state.clickDrawPool = [];
+      }
+      renderGrid();
+    }
+
+    function handleSeatClickDraw(r, c) {
+      if (state.isDrawing) return;
+      const seatId = `${r},${c}`;
+      
+      if (state.emptySeats[seatId] || state.preAssignments[seatId] !== undefined || state.drawnSeats[seatId] !== undefined) return;
+      
+      if (!state.clickDrawPool || state.clickDrawPool.length === 0) {
+        showToast("✅ 대기 중인 학생이 모두 뽑혔습니다.");
+        toggleClickDrawMode();
+        return;
+      }
+      
+      state.isDrawing = true;
+      const student = state.clickDrawPool.shift();
+      const card = document.querySelector(`.seat-card[data-row="${r}"][data-col="${c}"]`);
+      
+      if (card) {
+        card.classList.add('shuffling');
+        let tick = 0;
+        sound.tick();
+        const interval = setInterval(() => {
+          tick++;
+          sound.tick();
+          const valBox = card.querySelector('.seat-value');
+          const rNum = Math.floor(Math.random() * (state.endNum - state.startNum + 1)) + state.startNum;
+          const rName = getStudentName(rNum);
+          if (rName) {
+            valBox.innerHTML = `<span style="font-size: 1.2rem; font-weight: 800; color: var(--text); white-space: nowrap; letter-spacing: -0.05em;"><span style="color: var(--primary); font-size: 1rem;">${rNum}번</span> ${rName}</span>`;
+          } else {
+            valBox.textContent = `${rNum}번`;
+          }
+          
+          if (tick >= 6) {
+            clearInterval(interval);
+            card.classList.remove('shuffling');
+            card.classList.add('newly-drawn');
+            
+            state.drawnSeats[seatId] = student;
+            const studentName = getStudentName(student);
+            if (studentName) {
+              valBox.innerHTML = `<span style="font-size: 1.2rem; font-weight: 800; color: var(--text); white-space: nowrap; letter-spacing: -0.05em;"><span style="color: var(--primary); font-size: 1rem;">${student}번</span> ${studentName}</span>`;
+            } else {
+              valBox.textContent = `${student}번`;
+            }
+            sound.lock();
+            saveToLocalStorage();
+            state.isDrawing = false;
+            
+            const allTargets = getDrawTargets();
+            const emptyTargets = allTargets.filter(t => state.drawnSeats[t.id] === undefined);
+            if (emptyTargets.length === 0 || state.clickDrawPool.length === 0) {
+               showToast("✅ 자리 배치가 모두 완료되었습니다!");
+               if (state.clickDrawMode) toggleClickDrawMode();
+            } else {
+               renderGrid();
+            }
+          }
+        }, 80);
+      } else {
+        state.isDrawing = false;
+      }
+    }
+
+    // Helper alert tool
+    function showToast(message) {
+      const toast = document.getElementById('toast-message');
+      toast.textContent = message;
+      toast.classList.add('show');
+      setTimeout(() => {
+        toast.classList.remove('show');
+      }, 3000);
+    }
+
+    // Hash change event listener to load shared states dynamically
+    window.addEventListener('hashchange', () => {
+      if (loadFromUrl()) {
+        syncFormValues();
+        renderAll();
+      }
+    });
+  </script>
+</body>
+</html>

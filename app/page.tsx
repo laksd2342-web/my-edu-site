@@ -147,7 +147,7 @@ export default function Home() {
       subInfo: "도구 · 교사용 학급 운영",
       thumbnail: "",
       badge: "담임",
-      link: "#",
+      link: "/seat.html",
       featured: true,
     },
     {
