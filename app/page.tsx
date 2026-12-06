@@ -13,11 +13,27 @@ type Material = {
   badge: string;
   link: string;
   featured?: boolean;
+  folder?: string;
 };
+
+type FolderCard = {
+  id: number;
+  title: string;
+  type: "웹앱";
+  subInfo: string;
+  thumbnail?: string;
+  badge: string;
+  kind: "folder";
+};
+
+type DisplayItem = Material | FolderCard;
+
+const ORTHOGRAPHIC_FOLDER_NAME = "정투상도 학습 웹앱";
 
 export default function Home() {
   const [selectedUnit, setSelectedUnit] = useState<string>("전체");
   const [selectedType, setSelectedType] = useState<string>("전체");
+  const [selectedFolder, setSelectedFolder] = useState<string | null>(null);
 
   const units = [
     "1단원. 제조 기술",
@@ -62,6 +78,7 @@ export default function Home() {
       badge: "웹앱",
       link: "/orthographic/1-orthographic-projection.html",
       featured: true,
+      folder: ORTHOGRAPHIC_FOLDER_NAME,
     },
     {
       id: 14,
@@ -73,6 +90,7 @@ export default function Home() {
       badge: "웹앱",
       link: "/orthographic/2-block-building.html",
       featured: true,
+      folder: ORTHOGRAPHIC_FOLDER_NAME,
     },
     {
       id: 15,
@@ -84,6 +102,7 @@ export default function Home() {
       badge: "웹앱",
       link: "/orthographic/3-reverse-engineering.html",
       featured: true,
+      folder: ORTHOGRAPHIC_FOLDER_NAME,
     },
     {
       id: 3,
@@ -204,6 +223,33 @@ export default function Home() {
     return matchUnit && matchType;
   });
 
+  const folderCard: FolderCard = {
+    id: 16,
+    title: ORTHOGRAPHIC_FOLDER_NAME,
+    type: "웹앱",
+    subInfo: "폴더 · 정투상도 학습 웹앱 3개",
+    thumbnail: "",
+    badge: "폴더",
+    kind: "folder",
+  };
+
+  const visibleMaterials: DisplayItem[] = selectedFolder
+    ? filteredMaterials.filter((item) => item.folder === selectedFolder)
+    : filteredMaterials.reduce<DisplayItem[]>((items, item) => {
+        if (item.folder !== ORTHOGRAPHIC_FOLDER_NAME) {
+          items.push(item);
+        } else if (
+          !items.some(
+            (displayItem) =>
+              "kind" in displayItem && displayItem.kind === "folder",
+          )
+        ) {
+          items.push(folderCard);
+        }
+
+        return items;
+      }, []);
+
   return (
     <div className="min-h-screen bg-[#f7f7f5] text-slate-800 flex flex-col md:flex-row">
       {/* 왼쪽 사이드바 */}
@@ -213,6 +259,7 @@ export default function Home() {
             onClick={() => {
               setSelectedUnit("전체");
               setSelectedType("전체");
+              setSelectedFolder(null);
             }}
             className="text-left"
           >
@@ -226,7 +273,10 @@ export default function Home() {
           {["전체", "슬라이드", "웹앱"].map((type) => (
             <button
               key={type}
-              onClick={() => setSelectedType(type)}
+              onClick={() => {
+                setSelectedType(type);
+                setSelectedFolder(null);
+              }}
               className={`px-2.5 py-1 rounded-full text-xs font-medium transition ${
                 selectedType === type
                   ? "bg-slate-900 text-white"
@@ -241,7 +291,10 @@ export default function Home() {
         {/* 단원별 목차 */}
         <nav className="space-y-1">
           <button
-            onClick={() => setSelectedUnit("전체")}
+            onClick={() => {
+              setSelectedUnit("전체");
+              setSelectedFolder(null);
+            }}
             className={`w-full text-left px-3 py-2 rounded-lg text-sm font-medium transition flex items-center justify-between ${
               selectedUnit === "전체"
                 ? "bg-slate-100 text-slate-900 font-semibold"
@@ -261,7 +314,10 @@ export default function Home() {
             return (
               <button
                 key={unit}
-                onClick={() => setSelectedUnit(unit)}
+                onClick={() => {
+                  setSelectedUnit(unit);
+                  setSelectedFolder(null);
+                }}
                 className={`w-full text-left px-3 py-2 rounded-lg text-sm transition flex items-center justify-between ${
                   selectedUnit === unit
                     ? "bg-blue-50 text-blue-700 font-semibold"
@@ -298,22 +354,30 @@ export default function Home() {
         {/* 섹션 제목 */}
         <div className="flex items-center justify-between mb-5">
           <h2 className="text-lg font-bold text-slate-900">
-            {selectedUnit === "전체" ? "대표 자료" : selectedUnit}
+            {selectedFolder ||
+              (selectedUnit === "전체" ? "대표 자료" : selectedUnit)}
             {selectedType !== "전체" && ` · ${selectedType}`}
           </h2>
-          <span className="text-xs text-slate-500">{filteredMaterials.length}개의 자료</span>
+          <span className="text-xs text-slate-500">
+            {visibleMaterials.length}개의 자료
+          </span>
         </div>
+
+        {selectedFolder && (
+          <button
+            type="button"
+            onClick={() => setSelectedFolder(null)}
+            className="mb-4 text-sm font-medium text-blue-600 hover:text-blue-700"
+          >
+            ← 목록으로 돌아가기
+          </button>
+        )}
 
         {/* 3열 썸네일 카드 그리드 */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-          {filteredMaterials.map((item) => (
-            <a
-              key={item.id}
-              href={item.link}
-              target={item.link.startsWith("http") ? "_blank" : "_self"}
-              rel="noopener noreferrer"
-              className="group bg-white rounded-xl border border-slate-200 overflow-hidden shadow-xs hover:shadow-md hover:-translate-y-0.5 transition duration-200 flex flex-col"
-            >
+          {visibleMaterials.map((item) => {
+            const cardContent = (
+              <>
               {/* 상단 16:9 썸네일 미리보기 영역 */}
               <div className="aspect-video w-full bg-slate-100 border-b border-slate-100 relative overflow-hidden flex items-center justify-center">
                 {item.thumbnail ? (
@@ -334,7 +398,11 @@ export default function Home() {
                     }`}
                   >
                     <span className="text-2xl mb-1.5">
-                      {item.type === "슬라이드" ? "📊" : "💻"}
+                      {"kind" in item
+                        ? "📁"
+                        : item.type === "슬라이드"
+                          ? "📊"
+                          : "💻"}
                     </span>
                     <span className="text-xs font-medium opacity-80 line-clamp-1 px-2">
                       {item.title}
@@ -355,16 +423,44 @@ export default function Home() {
                 </div>
                 <span
                   className={`shrink-0 text-[11px] font-semibold px-2 py-1 rounded-md ${
-                    item.type === "슬라이드"
-                      ? "bg-blue-50 text-blue-600"
-                      : "bg-emerald-50 text-emerald-700"
+                    "kind" in item
+                      ? "bg-amber-50 text-amber-700"
+                      : item.type === "슬라이드"
+                        ? "bg-blue-50 text-blue-600"
+                        : "bg-emerald-50 text-emerald-700"
                   }`}
                 >
                   {item.badge}
                 </span>
               </div>
-            </a>
-          ))}
+              </>
+            );
+
+            if (!("link" in item)) {
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => setSelectedFolder(item.title)}
+                  className="group w-full text-left bg-white rounded-xl border border-slate-200 overflow-hidden shadow-xs hover:shadow-md hover:-translate-y-0.5 transition duration-200 flex flex-col"
+                >
+                  {cardContent}
+                </button>
+              );
+            }
+
+            return (
+              <a
+                key={item.id}
+                href={item.link}
+                target={item.link.startsWith("http") ? "_blank" : "_self"}
+                rel="noopener noreferrer"
+                className="group bg-white rounded-xl border border-slate-200 overflow-hidden shadow-xs hover:shadow-md hover:-translate-y-0.5 transition duration-200 flex flex-col"
+              >
+                {cardContent}
+              </a>
+            );
+          })}
         </div>
       </main>
     </div>
