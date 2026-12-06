@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useState } from "react";
 
 type Material = {
@@ -49,6 +50,17 @@ export default function Home() {
       thumbnail: "",
       badge: "웹앱",
       link: "#",
+      featured: true,
+    },
+    {
+      id: 13,
+      title: "정투상도 교육 시뮬레이터",
+      unit: "1단원. 제조 기술",
+      type: "웹앱",
+      subInfo: "웹앱 · 정투상도 이해",
+      thumbnail: "",
+      badge: "웹앱",
+      link: "/orthographic-projection.html",
       featured: true,
     },
     {
@@ -283,10 +295,12 @@ export default function Home() {
               {/* 상단 16:9 썸네일 미리보기 영역 */}
               <div className="aspect-video w-full bg-slate-100 border-b border-slate-100 relative overflow-hidden flex items-center justify-center">
                 {item.thumbnail ? (
-                  <img
+                  <Image
                     src={item.thumbnail}
                     alt={item.title}
-                    className="w-full h-full object-cover group-hover:scale-105 transition duration-300"
+                    fill
+                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                    className="object-cover group-hover:scale-105 transition duration-300"
                   />
                 ) : (
                   /* 썸네일 이미지가 없을 때 표시되는 깔끔한 기본 미리보기 */
