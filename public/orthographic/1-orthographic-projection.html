@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>정투상도 교육 시뮬레이터</title>
+    <style>
+        body {
+            font-family: 'Malgun Gothic', sans-serif;
+            background-color: #f4f7f6;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        h1 { color: #2c3e50; margin-bottom: 10px; }
+        .description { color: #7f8c8d; margin-bottom: 20px; }
+
+        #controls {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        button {
+            padding: 10px 20px;
+            font-size: 16px;
+            font-weight: bold;
+            border: none;
+            border-radius: 8px;
+            background-color: #e0e0e0;
+            color: #333;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        button:hover { background-color: #d5d5d5; }
+        button.active {
+            background-color: #3498db;
+            color: white;
+            box-shadow: 0 4px 6px rgba(52, 152, 219, 0.3);
+        }
+
+        #app-container {
+            display: flex;
+            gap: 30px;
+            flex-wrap: wrap;
+            justify-content: center;
+            max-width: 1000px;
+        }
+
+        #canvas3d-container {
+            width: 500px;
+            height: 500px;
+            background: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+            overflow: hidden;
+            position: relative;
+        }
+        .canvas-label {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: rgba(255,255,255,0.8);
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-weight: bold;
+            color: #333;
+            pointer-events: none;
+        }
+
+        #views-container {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        .view-row { display: flex; gap: 20px; justify-content: center; }
+        .view-box {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background: #fff;
+            padding: 15px;
+            border-radius: 12px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        }
+        .view-box h3 { margin: 0 0 10px 0; font-size: 16px; color: #2c3e50; }
+
+        /* 3x3 모눈종이 배경 스타일 (1칸당 50px, 총 150px) */
+        canvas.view2d {
+            width: 150px;
+            height: 150px;
+            border: 2px solid #bdc3c7;
+            background-image:
+                linear-gradient(#ecf0f1 1px, transparent 1px),
+                linear-gradient(90deg, #ecf0f1 1px, transparent 1px);
+            background-size: 50px 50px;
+            background-color: #fafafa;
+        }
+
+        .toggle { margin-bottom: 20px; font-size: 16px; color: #2c3e50; cursor: pointer; user-select: none; }
+        .toggle input { width: 18px; height: 18px; vertical-align: middle; margin-right: 6px; }
+
+        #explain-panel {
+            max-width: 1000px;
+            width: 100%;
+            box-sizing: border-box;
+            margin-top: 30px;
+            background: #fff;
+            border-radius: 12px;
+            padding: 20px 28px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+            color: #2c3e50;
+            line-height: 1.7;
+        }
+        #explain-panel h2 { margin: 0 0 12px 0; font-size: 20px; }
+        #explain-panel h3 { margin: 18px 0 6px 0; font-size: 17px; color: #2980b9; }
+        #explain-panel p { margin: 4px 0; }
+        #explain-panel ul { margin: 4px 0; padding-left: 22px; }
+        .legend { display: flex; gap: 30px; flex-wrap: wrap; align-items: center; background: #f4f7f6; padding: 10px 14px; border-radius: 8px; }
+        .legend span { display: flex; align-items: center; gap: 10px; font-size: 15px; }
+        #hidden-info { margin-top: 14px; padding: 10px 14px; background: #fff8e1; border-left: 4px solid #f1c40f; border-radius: 6px; }
+    </style>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+</head>
+<body>
+
+    <h1>정투상도 교육 시뮬레이터</h1>
+    <p class="description">마우스로 3D 모델을 회전하며, 모눈종이 위에 그려진 투상도와 비교해보세요. (굵은 실선: 보이는 모서리 / 점선: 가려서 보이지 않는 모서리)</p>
+
+    <div id="controls"></div>
+    <label class="toggle"><input type="checkbox" id="toggle-hidden" checked>숨은선(점선) 보기</label>
+
+    <div id="app-container">
+        <div id="canvas3d-container">
+            <div class="canvas-label">3D 입체도 (마우스 드래그로 회전)</div>
+        </div>
+
+        <div id="views-container">
+            <div class="view-row">
+                <div class="view-box">
+                    <h3>평면도 (위에서 본 모양)</h3>
+                    <canvas id="view-top" class="view2d" width="150" height="150"></canvas>
+                </div>
+            </div>
+            <div class="view-row">
+                <div class="view-box">
+                    <h3>정면도 (앞에서 본 모양)</h3>
+                    <canvas id="view-front" class="view2d" width="150" height="150"></canvas>
+                </div>
+                <div class="view-box">
+                    <h3>우측면도 (오른쪽에서 본 모양)</h3>
+                    <canvas id="view-right" class="view2d" width="150" height="150"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="explain-panel">
+        <h2>숨은선이란?</h2>
+        <div class="legend">
+            <span><svg width="60" height="8"><line x1="0" y1="4" x2="60" y2="4" stroke="#222" stroke-width="3"/></svg>외형선(굵은 실선): 눈에 보이는 모서리</span>
+            <span><svg width="60" height="8"><line x1="0" y1="4" x2="60" y2="4" stroke="#444" stroke-width="2" stroke-dasharray="6 4"/></svg>숨은선(가는 점선): 가려서 보이지 않는 모서리</span>
+        </div>
+
+        <h3>왜 그리나요?</h3>
+        <p>투상도는 물체를 한 방향에서 바라본 모양만 그립니다. 그런데 물체에 구멍, 홈, 안쪽 빈 공간이 있으면 앞쪽 면에 가려서 그 방향에서는 보이지 않습니다.
+        보이지 않는다고 그냥 비워 두면 도면만 보고는 물체의 모양을 정확히 알 수 없습니다.
+        그래서 "여기에 가려진 모서리가 있다"는 것을 알려 주기 위해 숨은선을 그립니다.</p>
+
+        <h3>어디에 그리나요?</h3>
+        <ul>
+            <li>가려진 모서리가 있는 <b>바로 그 위치</b>에, <b>그 투상도 안에</b> 그립니다. 평면도·정면도·우측면도마다 따로 "이 방향에서 보면 앞에 가리는 면이 있나?"를 따져서 그립니다.</li>
+            <li>모양은 <b>가는 점선(파선)</b>으로 그립니다.</li>
+            <li>눈에 보이는 모서리는 숨은선으로 그리지 않습니다.</li>
+            <li>같은 자리에 외형선과 숨은선이 겹치면 <b>외형선(굵은 실선)만</b> 그립니다. (선의 우선순위: 외형선 → 숨은선 → 절단선 → 중심선)</li>
+        </ul>
+
+        <p id="hidden-info"></p>
+    </div>
+
+    <script>
+        // --- 1. 데이터 정의 (3x3x3 그리드: y, z, x 순서) ---
+        // 1 = 블록 있음, 0 = 블록 없음
+        // y: 0(바닥)~2(위), z: 0(뒤)~2(앞), x: 0(왼쪽)~2(오른쪽)
+        const shapesData = {
+            '계단 모양': [
+                [[1,1,1], [1,1,1], [1,1,1]], // 1층 (바닥)
+                [[1,1,1], [1,1,1], [0,0,0]], // 2층
+                [[1,1,1], [0,0,0], [0,0,0]]  // 3층
+            ],
+            'L자 모양': [
+                [[1,1,1], [1,1,1], [1,1,1]],
+                [[0,0,1], [0,0,1], [0,0,1]],
+                [[0,0,1], [0,0,1], [0,0,1]]
+            ],
+            'T자 모양': [
+                [[0,1,0], [0,1,0], [0,1,0]],
+                [[0,1,0], [0,1,0], [0,1,0]],
+                [[1,1,1], [1,1,1], [1,1,1]]
+            ],
+            'U자 모양': [
+                [[1,1,1], [1,1,1], [1,1,1]],
+                [[1,0,1], [1,0,1], [1,0,1]],
+                [[1,0,1], [1,0,1], [1,0,1]]
+            ],
+            '십자 모양': [
+                [[0,1,0], [0,1,0], [0,1,0]],
+                [[1,1,1], [1,1,1], [1,1,1]],
+                [[0,1,0], [0,1,0], [0,1,0]]
+            ],
+            '바닥 중앙 채운 틀': [
+                [[1,1,1], [1,1,1], [1,1,1]], // 1층: 모두 채워짐 (가운데 포함)
+                [[1,1,1], [1,0,1], [1,1,1]], // 2층: 가운데 뚫림
+                [[1,1,1], [1,0,1], [1,1,1]]  // 3층: 가운데 뚫림
+            ]
+        };
+
+        // 색상 정의
+        const colorTop = '#f1c40f';   // 평면도 (노랑)
+        const colorFront = '#e74c3c'; // 정면도 (빨강)
+        const colorRight = '#3498db'; // 우측면도 (파랑)
+        const colorDefault = '#95a5a6'; // 기타 면
+
+        let currentShape = '바닥 중앙 채운 틀';
+
+        // --- 2. Three.js 3D 환경 설정 ---
+        const container = document.getElementById('canvas3d-container');
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color('#ffffff');
+
+        const camera = new THREE.PerspectiveCamera(45, container.clientWidth / container.clientHeight, 0.1, 100);
+        camera.position.set(5, 5, 6);
+
+        const renderer = new THREE.WebGLRenderer({ antialias: true });
+        renderer.setSize(container.clientWidth, container.clientHeight);
+        container.appendChild(renderer.domElement);
+
+        const controls = new THREE.OrbitControls(camera, renderer.domElement);
+        controls.enableDamping = true;
+        controls.dampingFactor = 0.05;
+
+        scene.add(new THREE.AmbientLight(0xffffff, 0.6));
+        const dirLight = new THREE.DirectionalLight(0xffffff, 0.5);
+        dirLight.position.set(10, 20, 10);
+        scene.add(dirLight);
+
+        const gridHelper = new THREE.GridHelper(5, 5, 0xdddddd, 0xdddddd);
+        gridHelper.position.y = -1.5;
+        scene.add(gridHelper);
+
+        const blockGroup = new THREE.Group();
+        scene.add(blockGroup);
+
+        // --- 3. 보조 함수 ---
+        function isFilled(data, x, y, z) {
+            if (x < 0 || x > 2 || y < 0 || y > 2 || z < 0 || z > 2) return false;
+            return data[y][z][x] === 1;
+        }
+
+        // 6개 면 방향: 법선(n)과 면 위의 두 축(u, v), 색상
+        const FACE_DIRS = [
+            { n: [ 1, 0, 0], u: [0, 1, 0], v: [0, 0, 1], color: colorRight },
+            { n: [-1, 0, 0], u: [0, 1, 0], v: [0, 0, 1], color: colorDefault },
+            { n: [0,  1, 0], u: [1, 0, 0], v: [0, 0, 1], color: colorTop },
+            { n: [0, -1, 0], u: [1, 0, 0], v: [0, 0, 1], color: colorDefault },
+            { n: [0, 0,  1], u: [1, 0, 0], v: [0, 1, 0], color: colorFront },
+            { n: [0, 0, -1], u: [1, 0, 0], v: [0, 1, 0], color: colorDefault }
+        ];
+
+        const add = (a, b, s = 1) => [a[0] + b[0] * s, a[1] + b[1] * s, a[2] + b[2] * s];
+
+        // --- 4. 3D 모델: 바깥으로 드러난 면만 만들고, 실제 모서리에만 선을 그린다 ---
+        function build3D(data) {
+            while (blockGroup.children.length > 0) {
+                const c = blockGroup.children[0];
+                blockGroup.remove(c);
+                if (c.geometry) c.geometry.dispose();
+            }
+
+            edgeList = [];
+            const positions = [];
+            const normals = [];
+            const colors = [];
+            const linePositions = [];
+
+            for (let y = 0; y < 3; y++) {
+                for (let z = 0; z < 3; z++) {
+                    for (let x = 0; x < 3; x++) {
+                        if (!isFilled(data, x, y, z)) continue;
+
+                        for (const f of FACE_DIRS) {
+                            // 이웃 블록이 있으면 안쪽 면이므로 건너뜀
+                            if (isFilled(data, x + f.n[0], y + f.n[1], z + f.n[2])) continue;
+
+                            const c0 = [x - 1, y - 1, z - 1];
+                            const center = add(c0, f.n, 0.5);
+                            const col = new THREE.Color(f.color);
+
+                            // 면(사각형) 두 삼각형
+                            const p00 = add(add(center, f.u, -0.5), f.v, -0.5);
+                            const p10 = add(add(center, f.u,  0.5), f.v, -0.5);
+                            const p11 = add(add(center, f.u,  0.5), f.v,  0.5);
+                            const p01 = add(add(center, f.u, -0.5), f.v,  0.5);
+                            [p00, p10, p11, p00, p11, p01].forEach(p => {
+                                positions.push(...p);
+                                normals.push(...f.n);
+                                colors.push(col.r, col.g, col.b);
+                            });
+
+                            // 4개 변 검사: 같은 평면으로 이어지는 변이면 선을 그리지 않음
+                            const edgeDefs = [
+                                { d: f.u, s: [f.v, -0.5, f.v, 0.5], dir: 1 },
+                                { d: f.u, s: [f.v, -0.5, f.v, 0.5], dir: -1 },
+                                { d: f.v, s: [f.u, -0.5, f.u, 0.5], dir: 1 },
+                                { d: f.v, s: [f.u, -0.5, f.u, 0.5], dir: -1 }
+                            ];
+                            for (const e of edgeDefs) {
+                                const dd = [e.d[0] * e.dir, e.d[1] * e.dir, e.d[2] * e.dir];
+                                const nb = [x + dd[0], y + dd[1], z + dd[2]];
+                                const nbFilled = isFilled(data, nb[0], nb[1], nb[2]);
+                                const nbTopFilled = isFilled(data, nb[0] + f.n[0], nb[1] + f.n[1], nb[2] + f.n[2]);
+                                const coplanar = nbFilled && !nbTopFilled; // 옆 블록 윗면이 같은 평면으로 이어짐
+                                if (coplanar) continue;
+
+                                const mid = add(center, dd, 0.5);
+                                const a = add(mid, e.s[0], e.s[1]);
+                                const b = add(mid, e.s[2], e.s[3]);
+                                linePositions.push(...a, ...b);
+                                edgeList.push([[a[0] + 1, a[1] + 1, a[2] + 1], [b[0] + 1, b[1] + 1, b[2] + 1]]);
+                            }
+                        }
+                    }
+                }
+            }
+
+            const geo = new THREE.BufferGeometry();
+            geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+            geo.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
+            geo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+            const mat = new THREE.MeshLambertMaterial({
+                vertexColors: true,
+                side: THREE.DoubleSide,
+                polygonOffset: true,
+                polygonOffsetFactor: 1,
+                polygonOffsetUnits: 1
+            });
+            blockGroup.add(new THREE.Mesh(geo, mat));
+
+            const lineGeo = new THREE.BufferGeometry();
+            lineGeo.setAttribute('position', new THREE.Float32BufferAttribute(linePositions, 3));
+            blockGroup.add(new THREE.LineSegments(lineGeo, new THREE.LineBasicMaterial({ color: 0x222222 })));
+        }
+
+        // --- 5. 2D 투상도: 3D 모서리를 각 방향에서 보고 보이면 실선, 가려지면 점선 ---
+        const CELL = 50;
+        let showHidden = true;
+        let edgeList = []; // 실제 모서리 목록 (블록 i는 i-0.5 ~ i+0.5 범위)
+
+        // 3D 점 → 투상도 모눈 좌표(col,row)와 보는 방향 깊이 t (클수록 눈에 가까움)
+        const VIEWS = {
+            top:   { id: 'view-top',   name: '평면도',   color: colorTop,   proj: p => ({ col: p[0] + 0.5, row: p[2] + 0.5, t: p[1] }) },
+            front: { id: 'view-front', name: '정면도',   color: colorFront, proj: p => ({ col: p[0] + 0.5, row: 2.5 - p[1], t: p[2] }) },
+            right: { id: 'view-right', name: '우측면도', color: colorRight, proj: p => ({ col: 2.5 - p[2], row: 2.5 - p[1], t: p[0] }) }
+        };
+
+        // lists[row][col] = 그 칸을 지나는 시선 위에 있는 블록들의 깊이 번호
+        function renderView(key, lists) {
+            const V = VIEWS[key];
+            const ctx = document.getElementById(V.id).getContext('2d');
+            ctx.clearRect(0, 0, 150, 150);
+
+            // 면 채우기 (칸 사이 선 없음)
+            ctx.fillStyle = V.color;
+            for (let r = 0; r < 3; r++) {
+                for (let c = 0; c < 3; c++) {
+                    if (lists[r][c].length > 0) ctx.fillRect(c * CELL, r * CELL, CELL, CELL);
+                }
+            }
+
+            // 모서리 분류: 시선 앞쪽에 가리는 블록이 없으면 보이는 선, 있으면 숨은선
+            const segs = new Map();
+            for (const [a, b] of edgeList) {
+                const A = V.proj(a), B = V.proj(b);
+                if (A.col === B.col && A.row === B.row) continue; // 시선과 나란한 모서리는 점으로 보임
+                let cells, k;
+                if (A.row === B.row) {
+                    const R = A.row, c = Math.min(A.col, B.col);
+                    cells = [[R - 1, c], [R, c]];
+                    k = 'h' + R + ',' + c;
+                } else {
+                    const C = A.col, r = Math.min(A.row, B.row);
+                    cells = [[r, C - 1], [r, C]];
+                    k = 'v' + C + ',' + r;
+                }
+                // 모서리 양쪽 칸이 모두 앞쪽 블록에 가려질 때만 숨은선
+                let occluded = true;
+                for (const [rr, cc] of cells) {
+                    if (rr < 0 || rr > 2 || cc < 0 || cc > 2) { occluded = false; continue; }
+                    if (!lists[rr][cc].some(i => i - 0.5 >= A.t - 0.01)) occluded = false;
+                }
+                const seg = segs.get(k) || { A, B, visible: false };
+                if (!occluded) seg.visible = true;
+                segs.set(k, seg);
+            }
+
+            const clamp = v => Math.min(148.5, Math.max(1.5, v));
+            const line = seg => {
+                ctx.beginPath();
+                ctx.moveTo(clamp(seg.A.col * CELL), clamp(seg.A.row * CELL));
+                ctx.lineTo(clamp(seg.B.col * CELL), clamp(seg.B.row * CELL));
+                ctx.stroke();
+            };
+
+            let hiddenCount = 0;
+            segs.forEach(seg => { if (!seg.visible) hiddenCount++; });
+
+            // 숨은선(점선) 먼저, 외형선(실선)을 그 위에 → 겹치면 외형선이 우선
+            if (showHidden) {
+                ctx.setLineDash([6, 4]);
+                ctx.lineWidth = 2;
+                ctx.lineCap = 'butt';
+                ctx.strokeStyle = '#444';
+                segs.forEach(seg => { if (!seg.visible) line(seg); });
+            }
+            ctx.setLineDash([]);
+            ctx.lineWidth = 3;
+            ctx.lineCap = 'square';
+            ctx.strokeStyle = '#222';
+            segs.forEach(seg => { if (seg.visible) line(seg); });
+
+            return hiddenCount;
+        }
+
+        function build2D(data) {
+            const mk = () => Array.from({ length: 3 }, () => Array.from({ length: 3 }, () => []));
+            const L = { top: mk(), front: mk(), right: mk() };
+
+            for (let y = 0; y < 3; y++) {
+                for (let z = 0; z < 3; z++) {
+                    for (let x = 0; x < 3; x++) {
+                        if (!isFilled(data, x, y, z)) continue;
+                        L.top[z][x].push(y);              // 평면도: 위에서 봄, 행=z 열=x
+                        L.front[2 - y][x].push(z);        // 정면도: 앞에서 봄, 행=2-y 열=x
+                        L.right[2 - y][2 - z].push(x);    // 우측면도: 오른쪽에서 봄, 행=2-y 열=2-z
+                    }
+                }
+            }
+
+            const withHidden = [];
+            Object.keys(VIEWS).forEach(key => {
+                if (renderView(key, L[key]) > 0) withHidden.push(VIEWS[key].name);
+            });
+
+            const info = document.getElementById('hidden-info');
+            if (withHidden.length === 0) {
+                info.innerHTML = '<b>이 모양</b>은 어느 방향에서 봐도 가려지는 모서리가 없어서 숨은선이 필요 없습니다.';
+            } else {
+                info.innerHTML = '<b>이 모양</b>에서 숨은선이 생기는 투상도: <b>' + withHidden.join(', ') +
+                    '</b><br>앞쪽 블록 뒤에 가려진 안쪽 모서리(구멍·홈·빈 공간)가 있기 때문입니다. 3D 모델을 돌려서 그 부분을 직접 확인해 보세요.';
+            }
+        }
+
+        function drawShape(shapeName) {
+            currentShape = shapeName;
+            const data = shapesData[shapeName];
+            build3D(data);
+            build2D(data);
+        }
+
+        // --- 6. UI 및 초기화 ---
+        const controlsDiv = document.getElementById('controls');
+        Object.keys(shapesData).forEach(shape => {
+            const btn = document.createElement('button');
+            btn.innerText = shape;
+            if (shape === currentShape) btn.classList.add('active');
+
+            btn.onclick = () => {
+                document.querySelectorAll('#controls button').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                drawShape(shape);
+            };
+            controlsDiv.appendChild(btn);
+        });
+
+        function animate() {
+            requestAnimationFrame(animate);
+            controls.update();
+            renderer.render(scene, camera);
+        }
+
+        document.getElementById('toggle-hidden').onchange = e => {
+            showHidden = e.target.checked;
+            build2D(shapesData[currentShape]);
+        };
+
+        drawShape(currentShape);
+        animate();
+
+        window.addEventListener('resize', () => {
+            camera.aspect = container.clientWidth / container.clientHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(container.clientWidth, container.clientHeight);
+        });
+    </script>
+</body>
+</html>
