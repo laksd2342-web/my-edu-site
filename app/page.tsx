@@ -228,7 +228,7 @@ export default function Home() {
     title: ORTHOGRAPHIC_FOLDER_NAME,
     type: "웹앱",
     subInfo: "폴더 · 정투상도 학습 웹앱 3개",
-    thumbnail: "",
+    thumbnail: "/images/orthographic-thumb.svg",
     badge: "폴더",
     kind: "folder",
   };
