@@ -12,6 +12,7 @@ type Material = {
   badge: string;
   link: string;
   featured?: boolean;
+  actionLabel?: string;
 };
 
 export default function Home() {
@@ -25,6 +26,7 @@ export default function Home() {
     "4단원. 수송 기술",
     "5단원. 생명 기술",
     "6. 담임용 웹앱",
+    "7. 서논술형 평가도구",
   ];
 
   // 수업 자료 데이터 (여기에 자료를 계속 추가하시면 됩니다)
@@ -160,6 +162,18 @@ export default function Home() {
       badge: "담임",
       link: "#",
       featured: true,
+    },
+    {
+      id: 13,
+      title: "서논술형 평가도구",
+      unit: "7. 서논술형 평가도구",
+      type: "웹앱",
+      subInfo: "웹앱 · 서논술형 평가",
+      thumbnail: "",
+      badge: "평가도구",
+      link: "https://ksdkimsundo619.lovable.app/",
+      featured: true,
+      actionLabel: "사이트 열기",
     },
   ];
 
@@ -316,6 +330,11 @@ export default function Home() {
                   <h3 className="text-sm font-bold text-slate-800 group-hover:text-blue-600 transition leading-snug">
                     {item.title}
                   </h3>
+                  {item.actionLabel && (
+                    <span className="mt-3 inline-flex items-center rounded-lg bg-blue-600 px-3 py-2 text-xs font-semibold text-white transition group-hover:bg-blue-700">
+                      {item.actionLabel} <span aria-hidden="true" className="ml-1">↗</span>
+                    </span>
+                  )}
                 </div>
                 <span
                   className={`shrink-0 text-[11px] font-semibold px-2 py-1 rounded-md ${
