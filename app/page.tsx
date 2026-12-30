@@ -252,6 +252,18 @@ export default function Home() {
       featured: true,
       folder: "1. 주(宙)",
     },
+    {
+      id: 20,
+      title: "인테리어 평면도 만들기",
+      unit: "8. 가정단원",
+      type: "웹앱",
+      subInfo: "웹앱 · 가구와 전자제품을 배치해 평면도 설계",
+      thumbnail: "",
+      badge: "가정",
+      link: "/interior-floorplan.html",
+      featured: true,
+      folder: "1. 주(宙)",
+    },
   ];
 
   // 선택된 단원과 유형에 맞춰 자료 필터링
