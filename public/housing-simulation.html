@@ -1,0 +1,736 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>새봄시 내 집 마련 모험</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#3a2f28;--paper:#fbf3de;--paper2:#efe0b8;--accent:#e4572e;--gold:#f2b134;--up:#d9382f;--down:#2f6fd0;--good:#3b9b5c;--line:#e2d3a8}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{min-height:100vh;color:var(--ink);font-family:'Gowun Dodum','Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif;font-size:15px;line-height:1.5;background:#17414f;background-image:radial-gradient(circle at 15% 10%,#2a6a7d 0,transparent 45%),radial-gradient(circle at 90% 95%,#235b6b 0,transparent 42%)}
+h1,h2,h3,h4,.jua,.btn,.chip b,.price b{font-family:'Jua','Gowun Dodum','Malgun Gothic',sans-serif;font-weight:400}
+h2{font-size:24px;margin:0 0 8px}h3{font-size:20px;margin:0 0 4px}h4{font-size:16px;margin:0 0 6px}
+p{margin:4px 0}
+small{color:#7a6a4a}
+.hidden{display:none!important}
+/* HUD */
+.hud{position:sticky;top:0;z-index:20;display:flex;gap:10px 14px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:8px 16px;background:var(--paper);border-bottom:4px double #b99b5f;box-shadow:0 4px 14px #0005}
+.brand{display:flex;align-items:center;gap:10px}
+.brand .logo{font-size:30px}
+.brand b{font-size:19px;display:block;line-height:1.1}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{background:#fffdf3;border:2px solid var(--line);border-radius:12px;padding:3px 10px;min-width:92px}
+.chip small{display:block;font-size:11px;line-height:1.2}
+.chip b{font-size:16px;line-height:1.2}
+.chip .sub{font-size:12px;margin-left:4px}
+.up{color:var(--up)}.down{color:var(--down)}.flat{color:#8a7d66}
+.actions{display:flex;gap:8px}
+.btn{border:0;border-radius:11px;padding:8px 14px;font-size:15px;cursor:pointer;background:#e7d8a9;color:var(--ink);box-shadow:0 2px 0 #b99b5f;transition:transform .08s}
+.btn:hover{transform:translateY(-1px)}.btn:active{transform:translateY(1px);box-shadow:none}
+.btn.go{background:var(--accent);color:#fff;box-shadow:0 2px 0 #a63a1a;font-size:16px;padding:8px 18px}
+.btn.buy{background:var(--good);color:#fff;box-shadow:0 2px 0 #2a7044}
+.btn.sell{background:var(--down);color:#fff;box-shadow:0 2px 0 #1f4f98}
+.btn.ghost{background:transparent;box-shadow:none;border:2px solid var(--line)}
+.btn.sm{padding:5px 10px;font-size:13px}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+/* layout */
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 390px;gap:14px;padding:14px;max-width:1560px;margin:0 auto;align-items:start}
+.mapcard{background:var(--paper);border:3px solid #8a6d3b;border-radius:14px;padding:10px;box-shadow:0 10px 30px #0007,inset 0 0 0 3px #f7e9bd}
+.layerbar{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;align-items:center}
+.layerbar .lbl{font-family:'Jua',sans-serif;margin-right:2px}
+.lyr{border:2px solid var(--line);background:#fffdf3;border-radius:999px;padding:3px 11px;font:inherit;font-size:14px;cursor:pointer;color:var(--ink)}
+.lyr.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.mapbox{border:3px solid #6b5a3a;border-radius:6px;overflow:hidden;background:#b9dfeb;line-height:0}
+#map{width:100%;height:auto;display:block}
+.legend{margin-top:8px;font-size:13px;display:flex;gap:6px 16px;flex-wrap:wrap;align-items:center}
+.legend .grad{display:inline-block;width:110px;height:10px;border-radius:5px;vertical-align:middle;margin:0 4px}
+/* map svg text */
+#map text{font-family:'Jua','Gowun Dodum',sans-serif;pointer-events:none;paint-order:stroke;stroke-linejoin:round}
+#map .dn{font-size:17px;fill:#3a2f28;stroke:#fffaf0;stroke-width:4px}
+#map .ds{font-size:12.5px;fill:#5b4a3a;stroke:#fffaf0;stroke-width:3.5px}
+#map .ttl{font-size:17px;fill:#3a2f28}
+#map .ptag{font-size:11.5px;fill:#3a2f28}
+#map .dist{cursor:pointer;transition:opacity .15s}
+#map .dist:hover{opacity:.82}
+#map .selo{stroke:#e4572e;stroke-width:5;stroke-dasharray:11 7;animation:dash 1s linear infinite;pointer-events:none}
+#map .pin{cursor:pointer}
+#map .pin:hover .pc{transform:scale(1.12)}
+#map .pc{transform-box:fill-box;transform-origin:center;transition:transform .12s}
+#map .ring{fill:none;stroke:#e4572e;stroke-width:3;animation:pulse 1.2s ease-out infinite;transform-box:fill-box;transform-origin:center}
+#map .mk{cursor:pointer;animation:bob 1.4s ease-in-out infinite}
+@keyframes dash{to{stroke-dashoffset:-18}}
+@keyframes pulse{0%{transform:scale(.8);opacity:1}100%{transform:scale(1.5);opacity:0}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+/* panel */
+.panel{position:sticky;top:92px;max-height:calc(100vh - 108px);display:flex;flex-direction:column;background:var(--paper);border:3px solid #8a6d3b;border-radius:14px;box-shadow:0 10px 30px #0007,inset 0 0 0 3px #f7e9bd;overflow:hidden}
+.tabs{display:flex;background:var(--paper2)}
+.tabs button{flex:1;padding:10px 2px;border:0;background:transparent;font:inherit;font-family:'Jua',sans-serif;font-size:15px;cursor:pointer;border-bottom:4px solid transparent;color:var(--ink)}
+.tabs button.on{background:var(--paper);border-bottom-color:var(--accent)}
+#pbody{padding:12px;overflow:auto;flex:1}
+.card{background:#fffdf5;border:2px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:10px}
+.card.sel{outline:3px solid var(--accent)}
+.card h4{margin-bottom:4px}
+.lt{display:flex;align-items:center;gap:8px}
+.lt .ico{font-size:28px}
+.lt b{display:block;line-height:1.2}
+.badge{margin-left:auto;background:var(--gold);color:#5a3a00;border-radius:999px;padding:1px 10px;font-size:12px;font-family:'Jua',sans-serif}
+.price{display:flex;align-items:baseline;gap:8px;margin-top:4px}
+.price b{font-size:20px}
+.price span{font-size:14px}
+.perks{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}
+.tag{background:#f4ead0;border-radius:999px;padding:1px 8px;font-size:12px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px}
+.row.end{justify-content:flex-end}
+.bar{display:grid;grid-template-columns:92px 1fr 22px 38px;gap:6px;align-items:center;margin:4px 0;font-size:14px}
+.bar .track{height:12px;background:#efe6c9;border-radius:6px;overflow:hidden}
+.bar .track i{display:block;height:100%;border-radius:6px}
+.bar b{text-align:right;font-family:'Jua',sans-serif}
+.bar em{font-style:normal;font-size:12px}
+.star{color:var(--gold);font-style:normal}
+.fit{margin-top:6px;background:#fff1d6;border-radius:8px;padding:4px 10px;display:inline-block}
+.ev{display:flex;flex-wrap:wrap;gap:2px 6px;align-items:baseline;padding:4px 0;border-bottom:1px dashed var(--line)}
+.ev:last-child{border:0}
+.ev small{flex-basis:100%}
+.ev.pos b{color:#2a7a47}.ev.neg b{color:#b03a2a}
+.news{display:flex;gap:10px;padding:8px 0;border-bottom:1px dashed var(--line)}
+.news:last-child{border:0}
+.news .ni{font-size:26px}
+.news b{font-family:'Jua',sans-serif;font-weight:400;display:block}
+.news.pos b{color:#2a7a47}.news.neg b{color:#b03a2a}
+.news .go{font-size:12px;color:var(--accent);cursor:pointer;background:none;border:0;padding:0;font:inherit;text-decoration:underline}
+.mini{display:flex;justify-content:space-between;gap:8px;padding:3px 0;font-size:14px}
+.chart{width:100%;height:auto;display:block}
+.cleg{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:12px;margin-top:4px}
+.cleg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:3px}
+.sbars{display:flex;gap:6px;align-items:flex-end;height:70px;margin-top:6px}
+.sbars div{flex:1;background:#9ad1a6;border-radius:5px 5px 0 0;position:relative;min-width:14px}
+.sbars span{position:absolute;top:-17px;left:0;right:0;text-align:center;font-size:11px}
+/* modal */
+.modal{position:fixed;inset:0;background:#000a;display:flex;align-items:center;justify-content:center;z-index:100;padding:14px;backdrop-filter:blur(3px)}
+.sheet{background:var(--paper);border:4px double #8a6d3b;border-radius:18px;max-width:660px;width:100%;max-height:94vh;overflow:auto;padding:18px 22px;box-shadow:0 20px 60px #000a}
+.sheet.wide{max-width:780px}
+.sec{margin:12px 0}
+.chipset{display:flex;gap:6px;flex-wrap:wrap}
+.cs{border:2px solid var(--line);background:#fffdf3;border-radius:999px;padding:4px 14px;font:inherit;font-size:15px;cursor:pointer;color:var(--ink)}
+.cs.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.field{display:block;width:100%;padding:8px 10px;border:2px solid var(--line);border-radius:10px;font:inherit;background:#fff;color:var(--ink)}
+.wrow{display:flex;align-items:center;gap:10px;margin:4px 0}
+.wrow span{width:110px}
+.wrow button{width:32px;height:32px;border-radius:50%;border:2px solid var(--line);background:#fff;font-size:18px;cursor:pointer;color:var(--ink)}
+.wrow b{width:24px;text-align:center;font-family:'Jua',sans-serif;font-size:18px}
+.wrow .dots{letter-spacing:2px;color:var(--gold)}
+.big{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+.big div{background:#fffdf5;border:2px solid var(--line);border-radius:14px;padding:10px;text-align:center}
+.big b{display:block;font-family:'Jua',sans-serif;font-weight:400;font-size:26px;line-height:1.2}
+.medal{text-align:center;font-family:'Jua',sans-serif;font-size:26px;margin:4px 0}
+table.t{width:100%;border-collapse:collapse;font-size:13.5px}
+table.t th,table.t td{padding:5px 6px;border-bottom:1px solid var(--line);text-align:right}
+table.t th:first-child,table.t td:first-child{text-align:left}
+table.t th{background:#f1e5bf;font-weight:400;font-family:'Jua',sans-serif}
+textarea.field{min-height:84px;resize:vertical}
+ol.q{padding-left:20px}ol.q li{margin:6px 0}
+#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#2b2118;color:#fff;padding:10px 18px;border-radius:999px;z-index:200;box-shadow:0 6px 20px #0008;font-size:15px;max-width:90vw;text-align:center}
+#tip{position:fixed;z-index:150;background:#2b2118ee;color:#fff;padding:6px 10px;border-radius:8px;font-size:13px;pointer-events:none;max-width:260px}
+details summary{cursor:pointer;font-family:'Jua',sans-serif}
+@media(max-width:980px){.layout{grid-template-columns:1fr}.panel{position:static;max-height:none}#pbody{overflow:visible}.hud{position:static}}
+@media print{
+ body{background:#fff}
+ body>*:not(#modal){display:none!important}
+ #modal{position:static;background:none;backdrop-filter:none;padding:0;display:block!important}
+ .sheet{border:0;box-shadow:none;max-height:none;max-width:none;padding:0}
+ .noprint{display:none!important}
+}
+</style>
+</head>
+<body>
+<div id="app">
+ <header class="hud">
+  <div class="brand"><span class="logo">🗺️</span><div><b>새봄시 내 집 마련 모험</b><small id="who"></small></div></div>
+  <div class="chips" id="chips"></div>
+  <div class="actions"><button class="btn ghost" data-act="help">❓ 방법</button><button class="btn go" id="btnNext" data-act="next">다음 해로 ▶</button></div>
+ </header>
+ <main class="layout">
+  <section class="mapcard">
+   <div class="layerbar" id="layerbar"></div>
+   <div class="mapbox"><svg id="map" viewBox="0 0 1000 670" role="img" aria-label="새봄시 지도"></svg></div>
+   <div class="legend" id="legend"></div>
+  </section>
+  <aside class="panel">
+   <nav class="tabs" id="tabs"></nav>
+   <div id="pbody"></div>
+  </aside>
+ </main>
+</div>
+<div id="modal" class="modal hidden"><div class="sheet" id="sheet"></div></div>
+<div id="toast" class="hidden"></div>
+<div id="tip" class="hidden"></div>
+
+<script>
+'use strict';
+/* ================= 데이터 ================= */
+const FEATS=[{k:'edu',n:'교육',e:'🏫'},{k:'cul',n:'문화',e:'🎭'},{k:'trans',n:'교통',e:'🚇'},{k:'park',n:'공원·자연',e:'🌳'}];
+const FCOL={edu:'#4a90d9',cul:'#a45fc4',trans:'#e8833a',park:'#4caf63'};
+const BUY_FEE=0.012,SELL_FEE=0.007,HOLD_RATE=0.003,RENT=720,MAX_H=3;
+const TYPE_E={'아파트':'🏢','빌라':'🏘️','단독주택':'🏡','오피스텔':'🏬','타운하우스':'🏠','연립주택':'🏘️'};
+const DISTRICTS=[
+ {id:'sup',name:'푸른숲 마을',e:'🌲',color:'#b9dca3',lc:'#3f8f2f',poly:[[40,50],[330,40],[260,250],[60,230]],c:[170,140],sc:{edu:6,cul:4,trans:4,park:10},beta:.9,net:false,link:'art',desc:'울창한 숲과 산책로가 있는 조용한 마을이에요. 대신 지하철역이 멀어요.'},
+ {id:'art',name:'예술의 거리',e:'🎨',color:'#e3c6ea',lc:'#9b4fb3',poly:[[330,40],[560,60],[620,250],[430,230],[260,250]],c:[445,140],sc:{edu:5,cul:10,trans:7,park:5},beta:1.0,net:true,desc:'갤러리와 공연장이 늘어선 개성 있는 거리예요. 주말마다 축제가 열려요.'},
+ {id:'new',name:'새터 신도시',e:'🏗️',color:'#ffd9a0',lc:'#d98a1f',poly:[[560,60],[800,45],[960,70],[960,250],[800,240],[620,250]],c:[790,150],sc:{edu:6,cul:5,trans:3,park:7},beta:1.15,net:false,link:'gang',desc:'새로 만든 계획도시예요. 건물은 새것이지만 아직 공사 중인 곳이 많아요.'},
+ {id:'bae',name:'배움동 학원가',e:'📚',color:'#b6d3f1',lc:'#2d6fc4',poly:[[60,230],[260,250],[430,230],[440,410],[250,440],[50,420]],c:[245,335],sc:{edu:10,cul:5,trans:6,park:4},beta:1.0,net:true,desc:'좋은 학교와 도서관, 학원이 모여 있어 학생들이 많이 사는 동네예요.'},
+ {id:'han',name:'한빛 중심가',e:'🏙️',color:'#f4bfae',lc:'#d4503a',poly:[[430,230],[620,250],[620,430],[440,410]],c:[530,340],sc:{edu:7,cul:9,trans:10,park:3},beta:1.25,net:true,desc:'시청과 백화점이 모인 도시의 중심이에요. 편리하지만 집값이 비싸요.'},
+ {id:'gang',name:'강나루 강변',e:'🌊',color:'#b8e6dc',lc:'#1fa38c',poly:[[620,250],[800,240],[960,250],[960,440],[800,420],[620,430]],c:[790,335],sc:{edu:5,cul:6,trans:6,park:8},beta:1.05,net:true,desc:'강을 따라 자전거길과 공원이 이어진 동네예요. 강이 보이는 집이 인기예요.'},
+ {id:'old',name:'옛골 구시가지',e:'🏮',color:'#dcc9a6',lc:'#9a7a3c',poly:[[50,420],[250,440],[300,610],[40,600]],c:[145,520],sc:{edu:4,cul:6,trans:5,park:3},beta:.95,net:false,link:'bae',desc:'오래된 시장과 한옥이 남아 있는 옛 동네예요. 건물이 낡아 재개발 이야기가 나와요.'},
+ {id:'hosu',name:'별빛 호수마을',e:'🌙',color:'#e9f0b4',lc:'#9aa81f',poly:[[250,440],[440,410],[620,430],[520,600],[300,610]],c:[330,500],sc:{edu:5,cul:3,trans:4,park:8},beta:.9,net:false,link:'han',desc:'호수를 끼고 있는 조용한 주택가예요. 저녁 노을이 아름다워요.'},
+ {id:'cheo',name:'철강동 산업단지',e:'🏭',color:'#c9c9d3',lc:'#6b6b7a',poly:[[620,430],[800,420],[960,440],[960,600],[760,610],[520,600]],c:[760,515],sc:{edu:3,cul:2,trans:8,park:1},beta:.85,net:true,desc:'공장과 물류창고가 모인 동네예요. 교통은 좋지만 소음과 먼지가 있어요.'}
+];
+const DMAP=Object.fromEntries(DISTRICTS.map(d=>[d.id,d]));
+const PERKS={station:{t:'🚉 역 가까움',b:.4},new:{t:'✨ 새 건물',b:.3},old:{t:'🧱 오래된 건물',b:-.3},school:{t:'🏫 학교 바로 앞',b:.3},park:{t:'🌳 공원 바로 앞',b:.3},noise:{t:'🔊 소음 있음',b:-.4},view:{t:'🌅 전망 좋음',b:.3},redev:{t:'🏗️ 재개발 기대',b:.5},small:{t:'📐 작은 평수',b:-.1},mall:{t:'🛍️ 상가 가까움',b:.2}};
+const LISTINGS=[
+ {id:'sup1',d:'sup',name:'숲길 빌라',type:'빌라',size:18,price:24000,perks:['park','old']},
+ {id:'sup2',d:'sup',name:'푸른숲 힐스 아파트',type:'아파트',size:30,price:46000,perks:['park','view']},
+ {id:'art1',d:'art',name:'아트로 오피스텔',type:'오피스텔',size:12,price:19000,perks:['station','small']},
+ {id:'art2',d:'art',name:'갤러리 뷰 아파트',type:'아파트',size:28,price:52000,perks:['view','mall']},
+ {id:'new1',d:'new',name:'새터 마루 아파트',type:'아파트',size:24,price:29000,perks:['new']},
+ {id:'new2',d:'new',name:'새터 레이크 아파트',type:'아파트',size:32,price:41000,perks:['new','park']},
+ {id:'bae1',d:'bae',name:'배움 투룸 빌라',type:'빌라',size:15,price:21000,perks:['school','old']},
+ {id:'bae2',d:'bae',name:'배움 스카이 아파트',type:'아파트',size:30,price:58000,perks:['school','station']},
+ {id:'han1',d:'han',name:'한빛 스튜디오 오피스텔',type:'오피스텔',size:10,price:27000,perks:['station','noise']},
+ {id:'han2',d:'han',name:'한빛 센트럴 아파트',type:'아파트',size:30,price:82000,perks:['station','mall']},
+ {id:'gang1',d:'gang',name:'강나루 리버 빌라',type:'빌라',size:20,price:31000,perks:['view']},
+ {id:'gang2',d:'gang',name:'강나루 리버뷰 아파트',type:'아파트',size:32,price:64000,perks:['view','park']},
+ {id:'old1',d:'old',name:'옛골 한옥 주택',type:'단독주택',size:25,price:22000,perks:['old','redev']},
+ {id:'old2',d:'old',name:'옛골 연립주택',type:'연립주택',size:20,price:13000,perks:['old','redev']},
+ {id:'hosu1',d:'hosu',name:'호수 빌라',type:'빌라',size:22,price:26000,perks:['park']},
+ {id:'hosu2',d:'hosu',name:'호수 마을 타운하우스',type:'타운하우스',size:28,price:38000,perks:['view','new']},
+ {id:'cheo1',d:'cheo',name:'철강 원룸 빌라',type:'빌라',size:14,price:11000,perks:['noise','old']},
+ {id:'cheo2',d:'cheo',name:'철강 파크 아파트',type:'아파트',size:26,price:24000,perks:['station','noise']}
+];
+const LMAP=Object.fromEntries(LISTINGS.map(l=>[l.id,l]));
+const MARKET=[
+ {id:'rateDown',w:2,m:7,icon:'📉',t:'기준금리 인하',b:'대출 이자가 줄자 집을 사려는 사람이 늘어 전국의 집값이 올랐어요.'},
+ {id:'boom',w:2,m:5,icon:'☀️',t:'경기 호황',b:'회사 월급이 오르고 소비가 늘면서 집값도 함께 올랐어요.'},
+ {id:'calm',w:3,m:2,icon:'🍃',t:'잔잔한 한 해',b:'큰 변화 없이 평온한 한 해였어요. 집값이 조금씩 올랐어요.'},
+ {id:'rateUp',w:2,m:-4,icon:'📈',t:'기준금리 인상',b:'대출 이자 부담이 커지자 집을 사려는 사람이 줄어 집값이 내려갔어요.'},
+ {id:'slump',w:1.5,m:-6,icon:'🌧️',t:'경기 침체',b:'경제가 얼어붙어 집 거래가 줄고 값이 내려갔어요.'},
+ {id:'reg',w:1.2,m:-2.5,icon:'📜',t:'정부 부동산 대책 발표',b:'집을 사고팔 때 내는 세금이 늘어 거래가 줄었어요.'},
+ {id:'supply',w:1,m:-1.5,icon:'🧱',t:'신규 주택 대량 공급',b:'새 집이 많이 지어져 집을 구하기 쉬워지자 집값 상승세가 꺾였어요.'}
+];
+const EV_TYPES={
+ subway:{icon:'🚇',pos:true,ann:'지하철 연장 계획 발표',annBody:'새 지하철 노선이 이 동네까지 이어질 예정이에요. 완공되면 통학·출퇴근이 훨씬 편해져요.',doneT:'지하철역 개통',doneBody:'드디어 지하철역이 문을 열었어요! 교통이 크게 좋아졌어요.',stat:{trans:2},annP:3,effP:10},
+ park:{icon:'🌳',pos:true,ann:'대형 공원 조성 계획 발표',annBody:'동네에 커다란 공원이 만들어질 예정이에요. 산책하기 좋은 환경을 기대하는 사람들이 늘고 있어요.',doneT:'대형 공원 개장',doneBody:'넓은 공원이 문을 열어 주민들이 매일 찾고 있어요.',stat:{park:2},annP:2.5,effP:8},
+ school:{icon:'🏫',pos:true,ann:'교육특구 지정 추진',annBody:'학교와 도서관을 늘리는 교육특구 지정이 추진되고 있어요.',doneT:'교육특구 지정 확정',doneBody:'새 학교와 도서관이 생겨 교육 환경이 좋아졌어요.',stat:{edu:2},annP:3,effP:9},
+ culture:{icon:'🎭',pos:true,ann:'문화센터·미술관 건립 발표',annBody:'공연장과 미술관이 들어설 계획이 발표됐어요.',doneT:'문화센터 개관',doneBody:'문화센터가 문을 열어 공연과 전시를 즐길 수 있게 됐어요.',stat:{cul:2},annP:2,effP:7},
+ redev:{icon:'🏗️',pos:true,ann:'재개발 사업 추진 발표',annBody:'낡은 건물을 허물고 새 동네로 바꾸는 재개발이 추진돼요.',doneT:'재개발 확정·공사 시작',doneBody:'재개발이 확정되어 새 도로와 공원, 학교가 들어서기 시작했어요.',stat:{edu:1,cul:1,park:1},annP:5,effP:13},
+ company:{icon:'🏢',pos:true,ann:'대기업 이전 소식',annBody:'큰 회사가 이 동네로 옮겨 온다는 소식이에요. 일자리와 사람이 늘 것으로 기대돼요.',doneT:'대기업 입주 시작',doneBody:'회사가 입주하자 직원들이 이사 오며 상가와 교통이 활기를 띠어요.',stat:{trans:1},annP:3,effP:10},
+ factory:{icon:'🏭',pos:false,ann:'대형 공장 증설 계획',annBody:'공장이 늘어나면 소음과 매연이 걱정된다며 주민들이 반대하고 있어요.',doneT:'공장 증설 완료',doneBody:'공장이 가동되며 소음과 먼지 문제가 커졌어요.',stat:{park:-1},annP:-3,effP:-9},
+ waste:{icon:'🗑️',pos:false,ann:'쓰레기 소각장 건설 계획',annBody:'소각장이 들어선다는 소식에 주민들이 환경 문제를 걱정하고 있어요.',doneT:'소각장 가동 시작',doneBody:'소각장이 가동되면서 주변 환경에 대한 불만이 커졌어요.',stat:{park:-1},annP:-3,effP:-10}
+};
+const TITLES={
+ both:{e:'🏆',t:'도시의 현명한 집주인',d:'돈도 벌고 살기 좋은 집도 찾았어요. 두 마리 토끼를 모두 잡았네요!'},
+ money:{e:'💰',t:'부동산 투자왕',d:'자산은 크게 늘었지만 사는 곳의 만족도는 아쉬웠어요. 돈과 삶의 질 사이의 균형도 생각해 봐요.'},
+ happy:{e:'🏡',t:'행복한 동네 주민',d:'내가 원하는 환경에서 만족스럽게 살았어요. 자산은 조금 아쉽지만 삶의 질을 지켰어요.'},
+ learn:{e:'🌱',t:'경험으로 배우는 새내기',d:'이번에는 아쉬웠지만 값진 경험이에요. 다시 도전하면 더 잘할 수 있어요!'}
+};
+/* ================= 유틸 ================= */
+const $=s=>document.querySelector(s);
+const E=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function hashStr(s){let h=1779033703^s.length;for(let i=0;i<s.length;i++){h=Math.imul(h^s.charCodeAt(i),3432918353);h=h<<13|h>>>19}return h>>>0}
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function fmt(v){v=Math.round(v);const sg=v<0?'-':'';v=Math.abs(v);if(v===0)return '0원';const e=Math.floor(v/10000),m=v%10000;return sg+(e?e+'억':'')+(e&&m?' ':'')+(m?m.toLocaleString('ko-KR')+'만':'')+'원'}
+function fmtS(v){return v>=10000?(v/10000).toFixed(1).replace(/\.0$/,'')+'억':Math.round(v).toLocaleString('ko-KR')+'만'}
+function chgHTML(p){const c=p>0.05?'up':p<-0.05?'down':'flat';const a=p>0.05?'▲':p<-0.05?'▼':'–';return `<span class="${c}">${a} ${Math.abs(p).toFixed(1)}%</span>`}
+function pts(poly){return poly.map(p=>p.join(',')).join(' ')}
+function inPoly(x,y,poly){let c=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const [xi,yi]=poly[i],[xj,yj]=poly[j];if(((yi>y)!==(yj>y))&&(x<(xj-xi)*(y-yi)/(yj-yi)+xi))c=!c}return c}
+function segDist(px,py,a,b){const dx=b[0]-a[0],dy=b[1]-a[1];const t=Math.max(0,Math.min(1,((px-a[0])*dx+(py-a[1])*dy)/(dx*dx+dy*dy)));return Math.hypot(px-a[0]-t*dx,py-a[1]-t*dy)}
+function edgeDist(x,y,poly){let m=1e9;for(let i=0;i<poly.length;i++)m=Math.min(m,segDist(x,y,poly[i],poly[(i+1)%poly.length]));return m}
+const st=d=>[d.c[0],d.c[1]-56];
+/* ================= 세계(시세·뉴스) 생성 ================= */
+function affinity(t,d){const s=d.sc;switch(t){
+ case 'subway':return d.net?.6:3;
+ case 'park':return 11-s.park;
+ case 'school':return 11-s.edu;
+ case 'culture':return 11-s.cul;
+ case 'redev':return {old:4,cheo:2.5,bae:1.5}[d.id]||.6;
+ case 'company':return {new:3,cheo:1.5,han:1}[d.id]||.7;
+ case 'factory':return {cheo:3,new:2,old:1}[d.id]||.5;
+ case 'waste':return {old:2,cheo:2,new:1.5,hosu:.8}[d.id]||.5}return 1}
+function buildWorld(cfg){
+ const rnd=mulberry32(hashStr(String(cfg.code).trim().toLowerCase()+'|'+cfg.years));
+ const gauss=()=>{let u=0;while(u===0)u=rnd();const v=rnd();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)};
+ const pick=(arr,wf)=>{const ws=arr.map(wf);let r=rnd()*ws.reduce((a,b)=>a+b,0);for(let i=0;i<arr.length;i++){r-=ws[i];if(r<=0)return arr[i]}return arr[arr.length-1]};
+ const N=cfg.years,vm=cfg.vol;
+ const market=[0],mev=[null];
+ for(let y=1;y<=N;y++){let e,g=0;do{e=pick(MARKET,m=>m.w)}while(mev[y-1]&&mev[y-1].id===e.id&&e.id!=='calm'&&g++<10);mev.push(e);market.push(e.m*vm)}
+ const events=[],keys=Object.keys(EV_TYPES),want=Math.round(N*.8)+1;let tries=0;
+ while(events.length<want&&tries++<300){
+  const tk=pick(keys,k=>EV_TYPES[k].pos?1.2:.7);
+  const d=pick(DISTRICTS,d=>affinity(tk,d));
+  const ann=1+Math.floor(rnd()*(N-1));
+  const eff=ann+((rnd()<.4&&ann+2<=N)?2:1);
+  if(events.filter(e=>e.d===d.id).length>=2)continue;
+  if(events.some(e=>e.d===d.id&&e.type===tk))continue;
+  const j=.8+rnd()*.4;
+  events.push({type:tk,d:d.id,ann,eff,annP:EV_TYPES[tk].annP*j,effP:EV_TYPES[tk].effP*j});
+ }
+ events.sort((a,b)=>a.ann-b.ann||a.eff-b.eff);
+ const scores={},price={};
+ DISTRICTS.forEach(d=>scores[d.id]=[{...d.sc}]);
+ LISTINGS.forEach(l=>price[l.id]=[l.price]);
+ for(let y=1;y<=N;y++){
+  DISTRICTS.forEach(d=>{const sc={...scores[d.id][y-1]};events.filter(e=>e.d===d.id&&e.eff===y).forEach(e=>{const s=EV_TYPES[e.type].stat;for(const k in s)sc[k]=Math.max(1,Math.min(10,sc[k]+s[k]))});scores[d.id][y]=sc});
+  LISTINGS.forEach(l=>{
+   const d=DMAP[l.d],pv=scores[d.id][y-1];
+   const avg=(pv.edu+pv.cul+pv.trans+pv.park)/4;
+   let evp=0;events.forEach(e=>{if(e.d!==d.id)return;if(e.ann===y)evp+=e.annP;if(e.eff===y)evp+=e.effP});
+   const perk=l.perks.reduce((s,k)=>s+PERKS[k].b,0);
+   let g=market[y]*d.beta+.35*(avg-6)+perk+evp+gauss()*1.3*vm;
+   g=Math.max(-25,Math.min(35,g));
+   const pr=Math.max(l.price*.5,Math.round(price[l.id][y-1]*(1+g/100)/10)*10);
+   price[l.id].push(pr);
+  });
+ }
+ return {market,mev,events,scores,price};
+}
+/* ================= 게임 상태 ================= */
+const KEY='saebom-house-sim-v1';
+let G=null,W=null;
+const UI={tab:'info',selD:null,selL:null,layer:'base'};
+let SETUP=null;
+function newGame(cfg){return {cfg,year:0,cash:cfg.budget,holdings:[],resident:null,log:[],trades:[],assetHist:[cfg.budget],satHist:[]}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(G))}catch(e){}}
+function loadSaved(){try{const s=localStorage.getItem(KEY);return s?JSON.parse(s):null}catch(e){return null}}
+function curPrice(lid,y=G.year){return W.price[lid][y]}
+function holdingsValue(){return G.holdings.reduce((s,h)=>s+curPrice(h.lid),0)}
+function totalAssets(){return G.cash+holdingsValue()}
+function netWorth(){return G.cash+G.holdings.reduce((s,h)=>{const p=curPrice(h.lid);return s+p-Math.round(p*SELL_FEE)},0)}
+function fit(did,y){const w=G.cfg.w,s=W.scores[did][y];let t=0,a=0;for(const f of FEATS){t+=w[f.k];a+=w[f.k]*s[f.k]}return t?a/t*10:50}
+function satOf(lid,y){const l=LMAP[lid];return Math.round(fit(l.d,y)*.85+Math.min(100,l.size*3.2)*.15)}
+function curSat(y=G.year){return G.resident?satOf(G.resident,y):25}
+function avgPrice(did,y){const ls=LISTINGS.filter(l=>l.d===did);return ls.reduce((s,l)=>s+W.price[l.id][y],0)/ls.length}
+function distChg(did,y){if(y<1)return 0;const ls=LISTINGS.filter(l=>l.d===did);return ls.reduce((s,l)=>s+(W.price[l.id][y]/W.price[l.id][y-1]-1)*100,0)/ls.length}
+function newsFor(y){
+ const out=[],m=W.mev[y];
+ if(m)out.push({k:'mk',pos:m.m>=0,icon:m.icon,title:m.t,body:m.b});
+ W.events.forEach(e=>{const T=EV_TYPES[e.type],d=DMAP[e.d];
+  if(e.ann===y)out.push({k:'ann',pos:T.pos,icon:T.icon,title:`${d.name} · ${T.ann}`,body:`${T.annBody} (완성 예정: ${e.eff}년차)`,d:d.id});
+  if(e.eff===y)out.push({k:'done',pos:T.pos,icon:T.icon,title:`${d.name} · ${T.doneT}`,body:T.doneBody,d:d.id});
+ });return out;
+}
+function pending(y){return W.events.filter(e=>e.ann<=y&&e.eff>y)}
+/* ================= 거래 ================= */
+function canBuy(lid){
+ const p=curPrice(lid),fee=Math.round(p*BUY_FEE);
+ if(G.year>=G.cfg.years)return '마지막 해에는 새로 살 수 없어요';
+ if(G.holdings.some(h=>h.lid===lid))return '이미 가진 집이에요';
+ if(G.holdings.length>=MAX_H)return `집은 최대 ${MAX_H}채까지 가질 수 있어요`;
+ if(G.cash<p+fee)return `현금이 ${fmt(p+fee-G.cash)} 부족해요`;
+ return '';
+}
+function doBuy(lid){
+ if(canBuy(lid))return;
+ const p=curPrice(lid),fee=Math.round(p*BUY_FEE);
+ G.cash-=p+fee;G.holdings.push({lid,buyYear:G.year,buyPrice:p,fee});
+ if(!G.resident)G.resident=lid;
+ G.log.push({y:G.year,t:`🏠 ${LMAP[lid].name} 구매 (${fmt(p)}, 수수료 ${fmt(fee)})`});
+ save();closeModal();renderAll();toast(`🏠 ${LMAP[lid].name}을(를) 샀어요!`);
+}
+function doSell(lid){
+ const i=G.holdings.findIndex(h=>h.lid===lid);if(i<0)return;
+ const h=G.holdings[i],p=curPrice(lid),fee=Math.round(p*SELL_FEE),get=p-fee;
+ G.cash+=get;G.holdings.splice(i,1);
+ const profit=get-(h.buyPrice+h.fee);
+ G.trades.push({lid,buyYear:h.buyYear,buyPrice:h.buyPrice,buyFee:h.fee,sellYear:G.year,sellPrice:p,sellFee:fee,profit});
+ if(G.resident===lid)G.resident=G.holdings[0]?G.holdings[0].lid:null;
+ G.log.push({y:G.year,t:`💸 ${LMAP[lid].name} 판매 (${fmt(p)}, 손익 ${profit>=0?'+':''}${fmt(profit)})`});
+ save();closeModal();renderAll();toast(profit>=0?`💸 팔았어요! ${fmt(profit)} 이익`:`💸 팔았어요. ${fmt(-profit)} 손해`);
+}
+function tryNext(){
+ if(G.year>=G.cfg.years){showResult();return}
+ if(!G.holdings.length){
+  showModal(`<h2>🏚️ 아직 집이 없어요</h2><p>집이 없으면 임시 거처의 <b>월세 ${fmt(RENT)}</b>이 한 해 동안 나가요. 그리고 현금은 집값처럼 오르지 않아요.</p><p>그래도 다음 해로 넘어갈까요?</p><div class="row end"><button class="btn" data-act="close">집 더 둘러보기</button><button class="btn go" data-act="forceNext">그래도 넘어가기</button></div>`);
+  return;
+ }
+ nextYear();
+}
+function nextYear(){
+ const y=G.year+1;G.year=y;
+ let hold=0;G.holdings.forEach(h=>hold+=Math.round(curPrice(h.lid)*HOLD_RATE));
+ const rent=G.holdings.length?0:RENT,cost=hold+rent,paid=Math.min(G.cash,cost);
+ G.cash-=paid;
+ G.assetHist.push(totalAssets());G.satHist.push(curSat(y));
+ if(hold)G.log.push({y,t:`🧾 보유 비용(재산세·관리비) ${fmt(hold)}`});
+ if(rent)G.log.push({y,t:`🧾 월세 ${fmt(rent)}`});
+ save();renderAll();showSummary(y,hold,rent,cost-paid);
+}
+/* ================= 지도 ================= */
+const ICON_CACHE={};
+function scatter(d){
+ if(ICON_CACHE[d.id])return ICON_CACHE[d.id];
+ const r=mulberry32(hashStr('ic'+d.id)),xs=d.poly.map(p=>p[0]),ys=d.poly.map(p=>p[1]);
+ const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+ const out={edu:[],cul:[],trans:[],park:[]},all=[];let t=0,fi=0;
+ while(all.length<20&&t++<900){
+  const x=x0+r()*(x1-x0),y=y0+r()*(y1-y0);
+  if(!inPoly(x,y,d.poly)||edgeDist(x,y,d.poly)<16)continue;
+  if(x>d.c[0]-72&&x<d.c[0]+72&&y>d.c[1]-72&&y<d.c[1]+54)continue;
+  if(all.some(p=>Math.hypot(p[0]-x,p[1]-y)<30))continue;
+  const k=FEATS[fi++%4].k;out[k].push([x,y]);all.push([x,y]);
+ }
+ return ICON_CACHE[d.id]=out;
+}
+function layerFill(d){
+ const m=UI.layer,y=G.year;
+ if(m==='base')return d.color;
+ if(FCOL[m]){const v=W.scores[d.id][y][m],hue={edu:210,cul:285,trans:22,park:130}[m];return `hsl(${hue} 65% ${97-v*5.4}%)`}
+ if(m==='avg'){const t=Math.max(0,Math.min(1,(avgPrice(d.id,y)-12000)/50000));return `hsl(${50-34*t} 85% ${90-40*t}%)`}
+ if(m==='chg'){if(y<1)return '#ebe5d2';const g=distChg(d.id,y),a=Math.min(Math.abs(g),15)/15;return g>=0?`hsl(2 75% ${92-a*40}%)`:`hsl(215 70% ${92-a*40}%)`}
+ return d.color;
+}
+function mapSVG(){
+ const y=G.year,m=UI.layer;let s='';
+ s+=`<defs>
+ <filter id="wob" filterUnits="userSpaceOnUse" x="0" y="0" width="1000" height="670"><feTurbulence type="fractalNoise" baseFrequency="0.017" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="16" xChannelSelector="R" yChannelSelector="G"/></filter>
+ <pattern id="wave" width="64" height="36" patternUnits="userSpaceOnUse"><path d="M0 18q16-12 32 0t32 0" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="1.6"/></pattern></defs>`;
+ s+='<rect width="1000" height="670" fill="#b9dfeb"/><rect width="1000" height="670" fill="url(#wave)"/>';
+ s+='<g filter="url(#wob)">';
+ DISTRICTS.forEach(d=>s+=`<polygon points="${pts(d.poly)}" fill="#f6edce" stroke="#f6edce" stroke-width="22" stroke-linejoin="round"/>`);
+ DISTRICTS.forEach(d=>s+=`<polygon class="dist" data-act="selD" data-d="${d.id}" points="${pts(d.poly)}" fill="${layerFill(d)}" stroke="#fffaf0" stroke-width="3.5" stroke-linejoin="round"/>`);
+ if(UI.selD)s+=`<polygon class="selo" points="${pts(DMAP[UI.selD].poly)}" fill="none"/>`;
+ s+='</g>';
+ s+='<g stroke="#5a4a2a" stroke-opacity=".13" stroke-dasharray="4 6" pointer-events="none">';
+ for(let i=1;i<10;i++)s+=`<line x1="${i*100}" y1="0" x2="${i*100}" y2="670"/>`;
+ for(let j=1;j<7;j++)s+=`<line x1="0" y1="${j*100}" x2="1000" y2="${j*100}"/>`;
+ s+='</g><g font-size="11" fill="#5a4a2a" opacity=".6" style="font-family:Jua,sans-serif" pointer-events="none">';
+ 'ABCDEFGHIJ'.split('').forEach((c,i)=>s+=`<text x="${i*100+50}" y="22" text-anchor="middle">${c}</text>`);
+ for(let j=0;j<6;j++)s+=`<text x="14" y="${j*100+54}">${j+1}</text>`;
+ s+='</g>';
+ /* 호수·강 */
+ s+='<ellipse cx="460" cy="530" rx="66" ry="38" fill="#a9d8ec" stroke="#fff" stroke-width="3" pointer-events="none"/><path d="M420 525q15-8 30 0t30 0" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="2" pointer-events="none"/>';
+ const river='M552,-10 C556,50 588,110 602,170 S634,255 628,330 S630,400 618,430 S572,500 566,545 S540,620 546,690';
+ s+=`<path d="${river}" fill="none" stroke="#8cc5dd" stroke-width="28" stroke-linecap="round" pointer-events="none"/><path d="${river}" fill="none" stroke="#b9e3f2" stroke-width="20" stroke-linecap="round" pointer-events="none"/><path d="${river}" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="2" stroke-dasharray="10 14" pointer-events="none"/>`;
+ s+='<rect x="611" y="276" width="38" height="16" rx="3" fill="#a07f50" stroke="#5b4426" stroke-width="2" pointer-events="none"/>';
+ /* 지하철 */
+ const route=(a,b,col,dash,w)=>{const A=st(DMAP[a]),B=st(DMAP[b]);return `<path d="M${A[0]},${A[1]} L${B[0]},${A[1]} L${B[0]},${B[1]}" fill="none" stroke="${col}" stroke-width="${w||6}" stroke-linejoin="round" stroke-linecap="round" ${dash?'stroke-dasharray="3 9"':''} opacity=".9" pointer-events="none"/>`};
+ s+=route('art','han','#e4572e')+route('han','gang','#e4572e')+route('gang','cheo','#e4572e')+route('bae','han','#2d7dd2');
+ const reach={};
+ DISTRICTS.forEach(d=>{if(d.net)reach[d.id]=2;});
+ W.events.forEach(e=>{if(e.type!=='subway')return;const d=DMAP[e.d];if(d.net)return;if(y>=e.eff)reach[d.id]=2;else if(y>=e.ann)reach[d.id]=1;});
+ DISTRICTS.forEach(d=>{if(!d.net&&reach[d.id])s+=route(d.id,d.link,'#2fa86a',reach[d.id]===1,6)});
+ DISTRICTS.forEach(d=>{if(reach[d.id]){const p=st(d);s+=`<circle cx="${p[0]}" cy="${p[1]}" r="8" fill="${reach[d.id]===2?'#fff':'#fffbe0'}" stroke="${reach[d.id]===2?'#333':'#2fa86a'}" stroke-width="3" ${reach[d.id]===1?'stroke-dasharray="3 3"':''} pointer-events="none"/>`}});
+ /* 장식 */
+ s+='<g font-size="26" pointer-events="none"><text x="86" y="100">⛰️</text><text x="122" y="78">⛰️</text><text x="285" y="92">⛰️</text><text x="296" y="26" font-size="22">⛵</text><text x="940" y="32" font-size="24">🐋</text></g>';
+ /* 아이콘 흩뿌리기 */
+ DISTRICTS.forEach(d=>{const sc=W.scores[d.id][y],pos=scatter(d);
+  FEATS.forEach(f=>{
+   if(m!=='base'&&FCOL[m]&&m!==f.k)return;
+   if(m==='avg'||m==='chg')return;
+   const n=FCOL[m]?Math.min(pos[f.k].length,Math.ceil(sc[f.k]/2.5)):Math.min(pos[f.k].length,Math.ceil(sc[f.k]/3.5));
+   const sz=FCOL[m]?22:17;
+   pos[f.k].slice(0,n).forEach(p=>s+=`<text x="${p[0]}" y="${p[1]+6}" font-size="${sz}" text-anchor="middle" opacity=".92" style="stroke:none">${f.e}</text>`);
+  });
+ });
+ /* 라벨 */
+ DISTRICTS.forEach(d=>{const [cx,cy]=d.c;
+  let sub=`평균 ${fmtS(avgPrice(d.id,y))}`;
+  if(FCOL[m]){const f=FEATS.find(f=>f.k===m);sub=`${f.n} ${W.scores[d.id][y][m]}/10`}
+  else if(m==='chg')sub=y<1?'아직 변동 없음':`${distChg(d.id,y)>=0?'▲':'▼'} ${Math.abs(distChg(d.id,y)).toFixed(1)}%`;
+  s+=`<text class="dn" x="${cx}" y="${cy-30}" text-anchor="middle">${d.e} ${d.name}</text><text class="ds" x="${cx}" y="${cy-14}" text-anchor="middle">${sub}</text>`;
+ });
+ /* 개발 소식 마커 */
+ DISTRICTS.forEach(d=>{let i=0;
+  W.events.filter(e=>e.d===d.id).forEach(e=>{
+   const T=EV_TYPES[e.type];let icon=null;
+   if(e.ann<=y&&e.eff>y)icon='📢';else if(e.eff===y)icon=T.pos?'🎉':'⚠️';
+   if(!icon)return;
+   const x=d.c[0]+54+i*24,yy=d.c[1]-52;i++;
+   s+=`<g class="mk" data-act="selD" data-d="${d.id}"><circle cx="${x}" cy="${yy}" r="13" fill="#fff" stroke="${T.pos?'#3b9b5c':'#c0392b'}" stroke-width="2.5"/><text x="${x}" y="${yy+6}" font-size="16" text-anchor="middle" style="stroke:none">${icon}</text></g>`;
+  });
+ });
+ /* 핀 */
+ LISTINGS.forEach(l=>{
+  const d=DMAP[l.d],idx=LISTINGS.filter(q=>q.d===l.d).findIndex(q=>q.id===l.id);
+  const x=d.c[0]+(idx?34:-34),yy=d.c[1]+24;
+  const own=G.holdings.some(h=>h.lid===l.id),res=G.resident===l.id,sel=UI.selL===l.id,p=W.price[l.id][y];
+  s+=`<g class="pin" data-act="selL" data-l="${l.id}" data-d="${l.d}" transform="translate(${x},${yy})" tabindex="0" role="button" aria-label="${E(l.name)}">
+   <rect x="-27" y="-18" width="54" height="56" fill="transparent"/>
+   ${sel?'<circle class="ring" r="20"/>':''}
+   <g class="pc"><circle r="15" fill="${own?'#ffd35c':'#fff'}" stroke="${own?'#7a4b00':'#5a4a2a'}" stroke-width="2.5"/><text y="6" font-size="17" text-anchor="middle" style="stroke:none">${TYPE_E[l.type]}</text></g>
+   ${res?'<text x="12" y="-10" font-size="14" text-anchor="middle" style="stroke:none">⭐</text>':''}
+   <rect x="-25" y="18" width="50" height="17" rx="8" fill="${own?'#ffd35c':'#fffdf3'}" stroke="#5a4a2a" stroke-width="1.5"/><text class="ptag" y="31" text-anchor="middle" style="stroke:none">${fmtS(p)}</text></g>`;
+ });
+ /* 제목·나침반·축척 */
+ s+=`<g transform="translate(34,618)" pointer-events="none"><rect width="262" height="42" rx="8" fill="#fbf3de" stroke="#8a6d3b" stroke-width="2.5"/><rect x="4" y="4" width="254" height="34" rx="5" fill="none" stroke="#c9ad6a" stroke-dasharray="3 3"/><text class="ttl" x="131" y="27" text-anchor="middle">🗺️ 새봄시 지도 · ${y}년차</text></g>`;
+ s+=`<g transform="translate(935,636)" pointer-events="none"><circle r="26" fill="#fbf3de" stroke="#8a6d3b" stroke-width="2.5"/><polygon points="0,-20 5,0 0,20 -5,0" fill="#e4572e"/><polygon points="-20,0 0,-5 20,0 0,5" fill="#8a6d3b" opacity=".7"/><text y="-28" font-size="12" text-anchor="middle" fill="#3a2f28" style="stroke:none">N</text></g>`;
+ s+='<g transform="translate(600,646)" pointer-events="none" stroke="#3a2f28" stroke-width="2"><line x1="0" y1="0" x2="120" y2="0"/><line x1="0" y1="-5" x2="0" y2="5"/><line x1="60" y1="-4" x2="60" y2="4"/><line x1="120" y1="-5" x2="120" y2="5"/><text x="60" y="-9" font-size="11" text-anchor="middle" fill="#3a2f28" style="stroke:none">0 — 1km</text></g>';
+ return s;
+}
+/* ================= 렌더 ================= */
+function renderHUD(){
+ const N=G.cfg.years,ta=totalAssets(),ret=(ta/G.cfg.budget-1)*100,sat=curSat();
+ $('#who').textContent=`${G.cfg.name} · 반 코드 ${G.cfg.code}`;
+ $('#chips').innerHTML=`
+  <div class="chip"><small>📅 시간</small><b>${G.year} / ${N}년차</b></div>
+  <div class="chip"><small>💰 현금</small><b>${fmt(G.cash)}</b></div>
+  <div class="chip"><small>🏠 보유 집 (${G.holdings.length}채)</small><b>${fmt(holdingsValue())}</b></div>
+  <div class="chip"><small>📊 총자산</small><b>${fmt(ta)}</b>${G.year?`<span class="sub">${chgHTML(ret)}</span>`:''}</div>
+  <div class="chip"><small>😊 만족도</small><b>${sat}점</b></div>`;
+ const b=$('#btnNext');b.textContent=G.year>=N?'🏁 최종 결과 보기':(G.year===N-1?'마지막 해로 ▶':'다음 해로 ▶');
+}
+function renderLayerbar(){
+ const L=[['base','🗺️ 기본'],['edu','🏫 교육'],['cul','🎭 문화'],['trans','🚇 교통'],['park','🌳 공원'],['avg','💰 평균 집값'],['chg','📈 올해 변동']];
+ $('#layerbar').innerHTML='<span class="lbl">지도 보기:</span>'+L.map(l=>`<button class="lyr ${UI.layer===l[0]?'on':''}" data-act="layer" data-v="${l[0]}">${l[1]}</button>`).join('');
+}
+function renderLegend(){
+ const m=UI.layer;let h='';
+ if(m==='base')h='<span>🏫 교육</span><span>🎭 문화</span><span>🌳 공원</span><span>🚉 교통(아이콘 수 = 점수)</span><span><b style="color:#e4572e">━</b> 1호선 <b style="color:#2d7dd2">━</b> 2호선 <b style="color:#2fa86a">┅</b> 새 노선</span><span>📢 앞으로의 개발 소식</span><span>⭐ 내가 사는 집</span>';
+ else if(FCOL[m]){const f=FEATS.find(f=>f.k===m),hue={edu:210,cul:285,trans:22,park:130}[m];h=`<span>${f.e} ${f.n} 점수</span><span>낮음<i class="grad" style="background:linear-gradient(90deg,hsl(${hue} 65% 91%),hsl(${hue} 65% 43%))"></i>높음</span>`}
+ else if(m==='avg')h='<span>동네별 평균 집값</span><span>싼 동네<i class="grad" style="background:linear-gradient(90deg,hsl(50 85% 90%),hsl(16 85% 50%))"></i>비싼 동네</span>';
+ else h='<span>올해 집값 변동 (한국에서는 오르면 빨강, 내리면 파랑)</span><span>하락<i class="grad" style="background:linear-gradient(90deg,hsl(215 70% 52%),#ebe5d2,hsl(2 75% 52%))"></i>상승</span>';
+ $('#legend').innerHTML=h;
+}
+function renderMap(){$('#map').innerHTML=mapSVG()}
+function renderTabs(){
+ const T=[['info','🗺️ 동네'],['mine',`🏠 내 집(${G.holdings.length})`],['news','📰 뉴스'],['chart','📊 기록']];
+ $('#tabs').innerHTML=T.map(t=>`<button class="${UI.tab===t[0]?'on':''}" data-act="tab" data-v="${t[0]}">${t[1]}</button>`).join('');
+}
+function renderPanel(){
+ renderTabs();const pb=$('#pbody'),sc=pb.scrollTop;
+ pb.innerHTML=UI.tab==='info'?infoTab():UI.tab==='mine'?mineTab():UI.tab==='news'?newsTab():chartTab();
+ pb.scrollTop=sc;
+}
+function renderAll(){renderHUD();renderLayerbar();renderLegend();renderMap();renderPanel()}
+/* ---- 패널: 동네 ---- */
+function spark(v){
+ if(v.length<2)return '';
+ const w=130,h=30,mn=Math.min(...v),mx=Math.max(...v),X=i=>4+i*(w-8)/(v.length-1),Y=x=>mx===mn?h/2:h-4-(x-mn)/(mx-mn)*(h-8);
+ const col=v[v.length-1]>=v[0]?'#d9382f':'#2f6fd0';
+ return `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" aria-hidden="true"><polyline points="${v.map((x,i)=>X(i)+','+Y(x)).join(' ')}" fill="none" stroke="${col}" stroke-width="2.5" stroke-linejoin="round"/><circle cx="${X(v.length-1)}" cy="${Y(v[v.length-1])}" r="3.5" fill="${col}"/></svg>`;
+}
+function listingCard(l){
+ const y=G.year,p=W.price[l.id][y],prev=y?W.price[l.id][y-1]:p,ch=(p/prev-1)*100;
+ const own=G.holdings.find(h=>h.lid===l.id),why=canBuy(l.id);
+ let h=`<div class="card listing ${UI.selL===l.id?'sel':''}" id="L-${l.id}">
+  <div class="lt"><span class="ico">${TYPE_E[l.type]}</span><div><b>${E(l.name)}</b><small>${l.type} · ${l.size}평 · 평당 ${Math.round(p/l.size).toLocaleString('ko-KR')}만원</small></div>${own?'<span class="badge">내 집</span>':''}</div>
+  <div class="price"><b>${fmt(p)}</b>${y?`<span>${chgHTML(ch)} <small>작년 대비</small></span>`:''}</div>
+  <div class="perks">${l.perks.map(k=>`<span class="tag">${PERKS[k].t}</span>`).join('')}</div>
+  ${y?`<div class="row">${spark(W.price[l.id].slice(0,y+1))}<small>지금까지의 집값 흐름</small></div>`:'<small>한 해가 지나면 집값 그래프가 그려져요.</small>'}`;
+ if(own){const g=(p-own.buyPrice)/own.buyPrice*100;
+  h+=`<div class="mini"><span>산 가격 (${own.buyYear}년차)</span><b>${fmt(own.buyPrice)}</b></div><div class="mini"><span>지금까지 변동</span><b>${chgHTML(g)}</b></div>
+  <div class="row"><button class="btn sell" data-act="sell" data-l="${l.id}">💸 팔기</button>${G.resident===l.id?'<span class="tag">⭐ 내가 사는 집</span>':`<button class="btn sm" data-act="live" data-l="${l.id}">⭐ 여기서 살기</button>`}</div>`;
+ }else{
+  h+=`<div class="row"><button class="btn buy" data-act="buy" data-l="${l.id}" ${why?'disabled':''}>🏠 사기</button>${why?`<small>${why}</small>`:`<small>수수료 ${fmt(Math.round(p*BUY_FEE))} 별도</small>`}</div>`;
+ }
+ return h+'</div>';
+}
+function infoTab(){
+ const y=G.year;
+ if(!UI.selD){
+  const rank=DISTRICTS.map(d=>({d,f:fit(d.id,y)})).sort((a,b)=>b.f-a.f).slice(0,3);
+  let h=`<div class="card"><h3>👋 안녕, ${E(G.cfg.name)}!</h3><p>예산 <b>${fmt(G.cfg.budget)}</b>으로 새봄시에서 집을 사 보세요. 지도에서 <b>동네</b>나 <b>집 핀</b>을 눌러 보세요.</p><p><small>목표: ① 집값이 오를 집을 사서 자산 늘리기 ② 내가 살고 싶은 동네에서 만족스럽게 살기</small></p></div>`;
+  h+=`<div class="card"><h4>💞 나와 잘 맞는 동네 TOP3</h4>${rank.map(r=>`<div class="mini"><button class="btn sm" data-act="selD" data-d="${r.d.id}">${r.d.e} ${r.d.name}</button><b>${Math.round(r.f)}점</b></div>`).join('')}<small>내가 정한 기준(교육·문화·교통·공원)으로 계산했어요.</small></div>`;
+  if(y){const ch=DISTRICTS.map(d=>({d,g:distChg(d.id,y)})).sort((a,b)=>b.g-a.g).slice(0,3);
+   h+=`<div class="card"><h4>🔥 올해 많이 오른 동네</h4>${ch.map(r=>`<div class="mini"><button class="btn sm" data-act="selD" data-d="${r.d.id}">${r.d.e} ${r.d.name}</button>${chgHTML(r.g)}</div>`).join('')}</div>`}
+  h+=`<div class="card"><h4>💡 생각해 볼 점</h4><ul style="margin:4px 0;padding-left:18px"><li>📢 표시는 앞으로 생길 개발 소식이에요. <b>뉴스 탭</b>에서 자세히 읽어 보세요.</li><li>이미 많이 오른 동네는 앞으로도 오를까요? 직접 확인해 봐요.</li><li>집을 사면 ${(BUY_FEE*100).toFixed(1)}%, 팔면 ${(SELL_FEE*100).toFixed(1)}% 수수료가 들어요. 자주 사고팔면 손해일 수 있어요.</li></ul></div>`;
+  return h;
+ }
+ const d=DMAP[UI.selD],sc=W.scores[d.id][y];
+ let h=`<div class="card" style="border-left:8px solid ${d.color}"><div class="row" style="margin:0;justify-content:space-between"><h3>${d.e} ${d.name}</h3><button class="btn sm ghost" data-act="clearD">✕ 닫기</button></div><p>${d.desc}</p><span class="fit">💞 나와의 궁합 <b>${Math.round(fit(d.id,y))}점</b></span></div>`;
+ h+='<div class="card">'+FEATS.map(f=>{const v=sc[f.k],dl=v-d.sc[f.k];return `<div class="bar"><span>${f.e} ${f.n}${G.cfg.w[f.k]>=3?' <i class="star">★</i>':''}</span><div class="track"><i style="width:${v*10}%;background:${FCOL[f.k]}"></i></div><b>${v}</b>${dl?`<em class="${dl>0?'up':'down'}">${dl>0?'▲':'▼'}${Math.abs(dl)}</em>`:'<em></em>'}</div>`}).join('')+'<small>★ = 내가 중요하게 생각한 기준 · 화살표 = 처음보다 달라진 점수</small></div>';
+ const evs=W.events.filter(e=>e.d===d.id&&e.ann<=y);
+ if(evs.length)h+='<div class="card"><h4>📢 이 동네 소식</h4>'+evs.map(e=>{const T=EV_TYPES[e.type],done=e.eff<=y;return `<div class="ev ${T.pos?'pos':'neg'}">${T.icon} <b>${done?T.doneT:T.ann}</b><small>${done?`${e.eff}년차에 완료됐어요`:`🚧 진행 중 · ${e.eff}년차 완성 예정`}</small></div>`}).join('')+'</div>';
+ if(y){const idx=[];for(let i=0;i<=y;i++)idx.push(avgPrice(d.id,i));h+=`<div class="card"><h4>📈 동네 평균 집값 흐름</h4><div class="row" style="margin:0">${spark(idx)}<span>${chgHTML((idx[y]/idx[0]-1)*100)} <small>처음 대비</small></span></div></div>`}
+ LISTINGS.filter(l=>l.d===d.id).forEach(l=>h+=listingCard(l));
+ return h;
+}
+function mineTab(){
+ const y=G.year,sat=curSat();
+ let h=`<div class="card"><h4>💼 내 지갑</h4><div class="mini"><span>현금</span><b>${fmt(G.cash)}</b></div><div class="mini"><span>집 값 합계</span><b>${fmt(holdingsValue())}</b></div><div class="mini"><span>총자산</span><b>${fmt(totalAssets())}</b></div><div class="mini"><span>처음 예산 대비</span><b>${chgHTML((totalAssets()/G.cfg.budget-1)*100)}</b></div><small>매년 보유 비용(집값의 ${(HOLD_RATE*100).toFixed(1)}%)이 들고, 집이 없으면 월세 ${fmt(RENT)}이 나가요.</small></div>`;
+ if(!G.holdings.length)h+='<div class="card"><p>아직 산 집이 없어요. 지도에서 마음에 드는 집 핀을 눌러 보세요! 🏠</p></div>';
+ G.holdings.forEach(o=>{const l=LMAP[o.lid],p=curPrice(o.lid),g=(p-o.buyPrice)/o.buyPrice*100;
+  h+=`<div class="card"><div class="lt"><span class="ico">${TYPE_E[l.type]}</span><div><b>${E(l.name)}</b><small>${DMAP[l.d].name} · ${l.size}평</small></div>${G.resident===o.lid?'<span class="badge">⭐ 거주 중</span>':''}</div>
+  <div class="mini"><span>산 가격 (${o.buyYear}년차)</span><b>${fmt(o.buyPrice)}</b></div><div class="mini"><span>지금 가격</span><b>${fmt(p)}</b></div><div class="mini"><span>변동</span><b>${chgHTML(g)}</b></div>
+  <div class="row"><button class="btn sell" data-act="sell" data-l="${o.lid}">💸 팔기</button><button class="btn sm" data-act="selL" data-l="${o.lid}" data-d="${l.d}">🗺️ 지도에서 보기</button>${G.resident!==o.lid?`<button class="btn sm" data-act="live" data-l="${o.lid}">⭐ 여기서 살기</button>`:''}</div></div>`;
+ });
+ const dd=G.resident?DMAP[LMAP[G.resident].d]:null;
+ h+=`<div class="card"><h4>😊 현재 만족도 ${sat}점</h4>${dd?FEATS.map(f=>`<div class="bar"><span>${f.e} ${f.n}</span><div class="track"><i style="width:${W.scores[dd.id][y][f.k]*10}%;background:${FCOL[f.k]}"></i></div><b>${W.scores[dd.id][y][f.k]}</b><em></em></div>`).join('')+`<small>사는 곳(${dd.name})이 내가 정한 기준에 얼마나 맞는지, 집 크기까지 합쳐서 계산해요.</small>`:'<p>집이 없어서 만족도가 낮아요. 임시 거처에서는 불안정하게 살아요.</p>'}</div>`;
+ return h;
+}
+function newsCard(n){return `<div class="news ${n.pos?'pos':'neg'}"><span class="ni">${n.icon}</span><div><b>${n.title}</b><span>${n.body}</span>${n.d?` <button class="go" data-act="selD" data-d="${n.d}">지도에서 보기</button>`:''}</div></div>`}
+function newsTab(){
+ const y=G.year;let h='';
+ const pe=pending(y);
+ if(pe.length)h+='<div class="card"><h4>🚧 진행 중인 개발 계획</h4>'+pe.map(e=>{const T=EV_TYPES[e.type],d=DMAP[e.d];return `<div class="ev ${T.pos?'pos':'neg'}">${T.icon} <b>${d.name} · ${T.ann}</b><small>${e.eff}년차 완성 예정 · <button class="go news" style="display:inline;padding:0;border:0" data-act="selD" data-d="${d.id}">지도에서 보기</button></small></div>`}).join('')+'</div>';
+ if(!y)h+='<div class="card"><h4>📰 새봄시 소식</h4><p>새봄시 부동산 시장이 문을 열었어요! 한 해가 지날 때마다 새로운 뉴스가 도착해요. 뉴스를 잘 읽으면 어떤 동네가 오를지 힌트를 얻을 수 있어요.</p></div>';
+ for(let i=y;i>=1;i--)h+=`<div class="card"><h4>${i}년차 뉴스</h4>${newsFor(i).map(newsCard).join('')}</div>`;
+ return h;
+}
+function lineChart(series,o={}){
+ const w=340,h=o.h||170,pl=o.pl||44,pr=10,pt=10,pb=22;
+ const n=Math.max(...series.map(s=>s.v.length));
+ let all=series.flatMap(s=>s.v);if(o.base!=null)all=all.concat([o.base]);
+ let mn=Math.min(...all),mx=Math.max(...all);if(mx===mn){mx+=1;mn-=1}
+ const pad=(mx-mn)*.12;mn-=pad;mx+=pad;
+ const X=i=>pl+(n<=1?(w-pl-pr)/2:i*(w-pl-pr)/(n-1)),Y=v=>pt+(1-(v-mn)/(mx-mn))*(h-pt-pb),fy=o.fy||(v=>Math.round(v));
+ let s=`<svg viewBox="0 0 ${w} ${h}" class="chart" role="img">`;
+ for(let i=0;i<=3;i++){const v=mn+(mx-mn)*i/3,yy=Y(v);s+=`<line x1="${pl}" x2="${w-pr}" y1="${yy}" y2="${yy}" stroke="#e2d3a8"/><text x="${pl-5}" y="${yy+4}" text-anchor="end" font-size="10" fill="#7a6a4a">${fy(v)}</text>`}
+ for(let i=0;i<n;i++)s+=`<text x="${X(i)}" y="${h-6}" text-anchor="middle" font-size="10" fill="#7a6a4a">${i}</text>`;
+ if(o.base!=null)s+=`<line x1="${pl}" x2="${w-pr}" y1="${Y(o.base)}" y2="${Y(o.base)}" stroke="#8a6d3b" stroke-dasharray="5 4"/>`;
+ series.forEach(sr=>{s+=`<polyline points="${sr.v.map((v,i)=>X(i)+','+Y(v)).join(' ')}" fill="none" stroke="${sr.color}" stroke-width="${sr.w||2.5}" stroke-linejoin="round" stroke-linecap="round"/>`;const li=sr.v.length-1;s+=`<circle cx="${X(li)}" cy="${Y(sr.v[li])}" r="3.5" fill="${sr.color}"/>`});
+ return s+'</svg>';
+}
+function chartTab(){
+ const y=G.year;
+ let h=`<div class="card"><h4>📊 내 총자산 (단위: 년차)</h4>${lineChart([{color:'#e4572e',v:G.assetHist}],{base:G.cfg.budget,fy:fmtS})}<small>점선은 처음 예산이에요.</small></div>`;
+ if(y){
+  const ser=DISTRICTS.map(d=>{const base=avgPrice(d.id,0),v=[];for(let i=0;i<=y;i++)v.push(avgPrice(d.id,i)/base*100);return {name:d.name,color:d.lc,v}});
+  h+=`<div class="card"><h4>🏘️ 동네별 집값 지수 (처음=100)</h4>${lineChart(ser,{base:100})}<div class="cleg">${ser.map(s=>`<span><i style="background:${s.color}"></i>${s.name}</span>`).join('')}</div></div>`;
+  const mx=Math.max(...G.satHist,100);
+  h+=`<div class="card"><h4>😊 해마다 만족도</h4><div class="sbars">${G.satHist.map((v,i)=>`<div style="height:${v/mx*100}%"><span>${v}</span></div>`).join('')}</div><small>${G.satHist.map((v,i)=>`${i+1}년차`).join(' · ')}</small></div>`;
+ }
+ h+=`<div class="card"><h4>🧾 나의 거래·생활 기록</h4>${G.log.length?G.log.slice().reverse().map(l=>`<div class="mini"><span>${l.y}년차 ${l.t}</span></div>`).join(''):'<small>아직 기록이 없어요.</small>'}</div>`;
+ return h;
+}
+/* ================= 모달 ================= */
+function showModal(html,wide){$('#sheet').className='sheet'+(wide?' wide':'');$('#sheet').innerHTML=html;$('#modal').classList.remove('hidden');$('#sheet').scrollTop=0}
+function closeModal(){$('#modal').classList.add('hidden');$('#sheet').innerHTML=''}
+let toastT;function toast(m){const t=$('#toast');t.textContent=m;t.classList.remove('hidden');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.add('hidden'),2600)}
+function confirmBuy(lid){
+ const l=LMAP[lid],p=curPrice(lid),fee=Math.round(p*BUY_FEE),why=canBuy(lid);
+ if(why){toast(why);return}
+ showModal(`<h2>🏠 ${E(l.name)}을(를) 살까요?</h2><p>${DMAP[l.d].name} · ${l.type} · ${l.size}평</p>
+ <div class="card"><div class="mini"><span>집값</span><b>${fmt(p)}</b></div><div class="mini"><span>수수료·세금 (${(BUY_FEE*100).toFixed(1)}%)</span><b>${fmt(fee)}</b></div><div class="mini"><span>합계</span><b>${fmt(p+fee)}</b></div><div class="mini"><span>사고 남는 현금</span><b>${fmt(G.cash-p-fee)}</b></div></div>
+ <p><small>이 집이 앞으로 오를 이유가 있나요? 동네 점수와 개발 소식을 다시 확인해 보세요.</small></p>
+ <div class="row end"><button class="btn" data-act="close">더 생각해 볼래요</button><button class="btn buy" data-act="doBuy" data-l="${lid}">🏠 살게요!</button></div>`);
+}
+function confirmSell(lid){
+ const o=G.holdings.find(h=>h.lid===lid);if(!o)return;
+ const l=LMAP[lid],p=curPrice(lid),fee=Math.round(p*SELL_FEE),get=p-fee,profit=get-(o.buyPrice+o.fee);
+ showModal(`<h2>💸 ${E(l.name)}을(를) 팔까요?</h2>
+ <div class="card"><div class="mini"><span>지금 집값</span><b>${fmt(p)}</b></div><div class="mini"><span>판매 수수료 (${(SELL_FEE*100).toFixed(1)}%)</span><b>${fmt(fee)}</b></div><div class="mini"><span>받는 돈</span><b>${fmt(get)}</b></div><div class="mini"><span>살 때 든 돈 (수수료 포함)</span><b>${fmt(o.buyPrice+o.fee)}</b></div><div class="mini"><span>내 손익</span><b class="${profit>=0?'up':'down'}">${profit>=0?'+':''}${fmt(profit)}</b></div></div>
+ ${G.holdings.length===1?'<p><small>집을 팔면 집이 없어져서 월세가 나가요.</small></p>':''}
+ <div class="row end"><button class="btn" data-act="close">조금 더 가지고 있을래요</button><button class="btn sell" data-act="doSell" data-l="${lid}">💸 팔게요!</button></div>`);
+}
+function showHelp(){
+ showModal(`<h2>❓ 이렇게 해요</h2>
+ <ol class="q"><li>🗺️ <b>지도</b>의 동네를 눌러 교육·문화·교통·공원 점수를 살펴봐요. 위의 <b>지도 보기</b> 버튼으로 점수별 색깔 지도를 볼 수 있어요.</li>
+ <li>📰 <b>뉴스</b>와 📢 <b>개발 소식</b>을 읽고 앞으로 집값이 오를 동네를 예측해요.</li>
+ <li>🏠 집 핀을 눌러 <b>사기</b>. 집은 최대 ${MAX_H}채까지 살 수 있어요. 사면 ${(BUY_FEE*100).toFixed(1)}%, 팔면 ${(SELL_FEE*100).toFixed(1)}%의 수수료가 들어요.</li>
+ <li>▶ <b>다음 해로</b>를 누르면 1년이 지나고 집값이 바뀌어요. 집이 있으면 보유 비용(집값의 ${(HOLD_RATE*100).toFixed(1)}%), 없으면 월세(${fmt(RENT)})가 나가요.</li>
+ <li>🏁 마지막 해가 끝나면 <b>자산(돈)</b>과 <b>만족도(살기 좋은 정도)</b> 두 가지로 결과를 알려 줘요.</li></ol>
+ <p><small>💡 같은 반 코드를 쓰면 모두 같은 뉴스와 같은 시세를 만나요. 친구와 선택을 비교해 보세요!</small></p>
+ <div class="row end"><button class="btn ghost sm" data-act="newsetup">🔄 처음부터 다시</button><button class="btn go" data-act="close">알겠어요!</button></div>`);
+}
+function showSummary(y,hold,rent,short){
+ const N=G.cfg.years,ch=DISTRICTS.map(d=>({d,g:distChg(d.id,y)})).sort((a,b)=>b.g-a.g);
+ let h=`<h2>📅 ${y}년차 결과</h2><div class="sec"><h4>📰 이번 해 뉴스</h4>${newsFor(y).map(n=>newsCard({...n,d:null})).join('')}</div>
+ <div class="sec"><h4>🏘️ 동네별 집값 변화</h4><table class="t"><tr><th>동네</th><th>평균 집값</th><th>변동</th></tr>${ch.map(r=>`<tr><td>${r.d.e} ${r.d.name}</td><td>${fmtS(avgPrice(r.d.id,y))}</td><td>${chgHTML(r.g)}</td></tr>`).join('')}</table></div>`;
+ if(G.holdings.length)h+=`<div class="sec"><h4>🏠 내 집</h4><table class="t"><tr><th>집</th><th>지금 가격</th><th>올해</th><th>산 뒤</th></tr>${G.holdings.map(o=>{const p=curPrice(o.lid);return `<tr><td>${E(LMAP[o.lid].name)}</td><td>${fmtS(p)}</td><td>${chgHTML((p/W.price[o.lid][y-1]-1)*100)}</td><td>${chgHTML((p/o.buyPrice-1)*100)}</td></tr>`}).join('')}</table></div>`;
+ h+=`<div class="sec"><h4>🧾 이번 해 나간 돈</h4>${hold?`<div class="mini"><span>보유 비용(재산세·관리비)</span><b>${fmt(hold)}</b></div>`:''}${rent?`<div class="mini"><span>월세 (집이 없어서)</span><b>${fmt(rent)}</b></div>`:''}${!hold&&!rent?'<small>없음</small>':''}${short>0?`<p class="down">현금이 모자라 ${fmt(short)}은 내지 못했어요.</p>`:''}<div class="mini"><span>총자산</span><b>${fmt(totalAssets())} ${chgHTML((totalAssets()/G.cfg.budget-1)*100)}</b></div><div class="mini"><span>이번 해 만족도</span><b>${curSat(y)}점</b></div></div>
+ <div class="row end"><button class="btn go" data-act="${y>=N?'result':'close'}">${y>=N?'🏁 최종 결과 보기':'확인했어요 ▶'}</button></div>`;
+ showModal(h,true);
+}
+function showResult(){
+ const N=G.cfg.years,fin=netWorth(),ret=(fin/G.cfg.budget-1)*100,sat=Math.round(G.satHist.reduce((a,b)=>a+b,0)/Math.max(1,G.satHist.length));
+ const hi=ret>=15,hs=sat>=65,T=TITLES[hi&&hs?'both':hi?'money':hs?'happy':'learn'];
+ const rows=[...G.trades.map(t=>({n:LMAP[t.lid].name,by:t.buyYear,bp:t.buyPrice+t.buyFee,sy:t.sellYear,sp:t.sellPrice-t.sellFee,sold:true})),...G.holdings.map(o=>{const p=curPrice(o.lid);return {n:LMAP[o.lid].name,by:o.buyYear,bp:o.buyPrice+o.fee,sy:N,sp:p-Math.round(p*SELL_FEE),sold:false}})];
+ const all=LISTINGS.map(l=>({l,g:(W.price[l.id][N]/W.price[l.id][0]-1)*100})).sort((a,b)=>b.g-a.g);
+ const note=ret<0?'손해를 봤다면, 무엇이 원인이었는지 찾아보는 것이 가장 큰 공부예요.':'수익이 났어도 수수료와 보유 비용을 빼고 계산한 값이에요.';
+ showModal(`<h2 class="jua">🏁 ${E(G.cfg.name)}의 ${N}년 결과</h2>
+ <div class="medal">${T.e} ${T.t}</div><p style="text-align:center">${T.d}</p>
+ <div class="big"><div><small>최종 자산 (집을 팔았을 때)</small><b>${fmt(fin)}</b>${chgHTML(ret)}<br><small>처음 예산 ${fmt(G.cfg.budget)}</small></div><div><small>평균 만족도</small><b>${sat}점</b><small>${G.resident?'지금 사는 곳: '+DMAP[LMAP[G.resident].d].name:'마지막에 집이 없었어요'}</small></div></div>
+ <p><small>${note}</small></p>
+ <div class="sec"><h4>📊 내 총자산 흐름</h4>${lineChart([{color:'#e4572e',v:G.assetHist}],{base:G.cfg.budget,fy:fmtS})}</div>
+ <div class="sec"><h4>🧾 나의 거래 성적표</h4>${rows.length?`<table class="t"><tr><th>집</th><th>산 해→판 해</th><th>투입</th><th>회수</th><th>손익</th></tr>${rows.map(r=>`<tr><td>${E(r.n)}${r.sold?'':' <small>(정산)</small>'}</td><td>${r.by}→${r.sy}</td><td>${fmtS(r.bp)}</td><td>${fmtS(r.sp)}</td><td>${chgHTML((r.sp/r.bp-1)*100)}</td></tr>`).join('')}</table>`:'<small>한 번도 집을 사지 않았어요. 현금만 가지고 있으면 월세만 나가요.</small>'}</div>
+ <div class="sec"><h4>🔍 지나고 보니… (${N}년 동안 집값 변화)</h4><table class="t"><tr><th>가장 많이 오른 집</th><th>변화</th></tr>${all.slice(0,3).map(a=>`<tr><td>${E(a.l.name)} <small>${DMAP[a.l.d].name}</small></td><td>${chgHTML(a.g)}</td></tr>`).join('')}</table><table class="t" style="margin-top:6px"><tr><th>가장 많이 내린 집</th><th>변화</th></tr>${all.slice(-3).reverse().map(a=>`<tr><td>${E(a.l.name)} <small>${DMAP[a.l.d].name}</small></td><td>${chgHTML(a.g)}</td></tr>`).join('')}</table></div>
+ <div class="sec"><h4>💬 생각해 보기</h4><ol class="q"><li>내가 집을 고른 기준은 무엇이었나요? (교육·문화·교통·공원 중 무엇을 가장 중요하게 생각했나요?)</li><li>집값이 많이 오른 동네와 내린 동네에는 어떤 공통점이 있었나요? 뉴스와 개발 계획은 집값에 어떤 영향을 주었나요?</li><li>'돈을 많이 버는 집'과 '살기 좋은 집'이 같았나요? 실제로 집을 고를 때 무엇을 더 소중하게 생각해야 할까요? (주거비 부담, 안전, 생활 편의, 가족의 필요 등)</li></ol>
+ <textarea class="field" placeholder="이 활동을 하며 느낀 점을 적어 보세요."></textarea></div>
+ <p><small>반 코드 <b>${E(G.cfg.code)}</b> · ${N}년 · 시작 예산 ${fmt(G.cfg.budget)}</small></p>
+ <div class="row end noprint"><button class="btn ghost" data-act="print">🖨️ 인쇄하기</button><button class="btn" data-act="again">🔁 같은 반 코드로 다시</button><button class="btn go" data-act="newsetup">🆕 새로 시작</button></div>`,true);
+}
+/* ---- 시작 화면 ---- */
+function rcode(){const a='ABCDEFGHJKMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<4;i++)s+=a[Math.floor(Math.random()*a.length)];return s}
+function openSetup(){
+ if(!SETUP)SETUP={name:'',budget:30000,years:8,vol:1,code:rcode(),w:{edu:3,cul:2,trans:3,park:2}};
+ const S=SETUP,used=S.w.edu+S.w.cul+S.w.trans+S.w.park,left=10-used,saved=loadSaved();
+ const chips=(act,arr,cur)=>arr.map(a=>`<button class="cs ${cur===a[0]?'on':''}" data-act="${act}" data-v="${a[0]}">${a[1]}</button>`).join('');
+ showModal(`<h2>🗺️ 새봄시 내 집 마련 모험</h2>
+ <p>예산으로 새봄시에서 집을 사고, 시간이 지나 집값이 변하는 모습을 지켜보세요. 돈도 벌고, 살기 좋은 집도 찾아야 해요!</p>
+ ${saved?`<div class="card"><div class="row" style="margin:0;justify-content:space-between"><span>💾 저장된 게임: <b>${E(saved.cfg.name)}</b> · ${saved.year}/${saved.cfg.years}년차</span><button class="btn go sm" data-act="cont">▶ 이어하기</button></div></div>`:''}
+ <div class="sec"><h4>🙋 이름(모둠)</h4><input class="field" id="inName" maxlength="14" placeholder="예) 2학년 3반 김새봄" value="${E(S.name)}"></div>
+ <div class="sec"><h4>💰 시작 예산</h4><div class="chipset">${chips('sb',[[20000,'2억'],[30000,'3억'],[50000,'5억'],[80000,'8억']],S.budget)}<span style="display:flex;align-items:center;gap:6px">직접 <input class="field" id="inBud" type="number" min="0.5" max="50" step="0.5" style="width:90px" value="${S.budget/10000}"> 억</span></div></div>
+ <div class="sec"><h4>⏳ 시뮬레이션 기간</h4><div class="chipset">${chips('sy',[[5,'5년'],[8,'8년'],[10,'10년']],S.years)}</div></div>
+ <div class="sec"><h4>🌊 시장 변동성</h4><div class="chipset">${chips('sv',[[.6,'🍃 잔잔'],[1,'🌤️ 보통'],[1.6,'🌪️ 요동']],S.vol)}</div></div>
+ <div class="sec"><h4>🔑 반 코드</h4><div class="row" style="margin:0"><input class="field" id="inCode" maxlength="12" style="width:160px" value="${E(S.code)}"><button class="btn sm" data-act="rc">🎲 새 코드</button></div><small>같은 코드를 입력하면 모든 학생이 같은 뉴스와 시세를 만나요. 선생님이 칠판에 코드를 적어 주세요.</small></div>
+ <div class="sec"><h4>🏡 내가 살고 싶은 집의 기준 <small>(10점을 나눠 주세요 · 남은 점수 <b>${left}</b>)</small></h4>
+  ${FEATS.map(f=>`<div class="wrow"><span>${f.e} ${f.n}</span><button data-act="w-" data-k="${f.k}" aria-label="${f.n} 줄이기">−</button><b>${S.w[f.k]}</b><button data-act="w+" data-k="${f.k}" aria-label="${f.n} 늘리기">+</button><span class="dots">${'★'.repeat(S.w[f.k])}</span></div>`).join('')}</div>
+ <details class="sec"><summary>👩‍🏫 수업 활용 팁</summary><ul><li>같은 반 코드를 쓰면 같은 조건에서 학생들의 선택을 비교·토론할 수 있어요.</li><li>시장 변동성을 '요동'으로 하면 위험과 수익의 관계를 더 잘 볼 수 있어요.</li><li>마지막 화면의 '생각해 보기'와 소감을 인쇄해 활동지로 활용할 수 있어요.</li></ul></details>
+ <div class="row end"><button class="btn go" data-act="start" ${left?'disabled':''}>${left?'점수를 모두 나눠 주세요':'🚀 모험 시작!'}</button></div>`);
+}
+function startGame(){
+ const S=SETUP;if(S.w.edu+S.w.cul+S.w.trans+S.w.park!==10)return;
+ const cfg={name:S.name.trim()||'탐험가',budget:Math.max(5000,Math.min(500000,Math.round(S.budget))),years:S.years,vol:S.vol,code:(S.code.trim()||rcode()),w:{...S.w}};
+ G=newGame(cfg);W=buildWorld(cfg);UI.tab='info';UI.selD=null;UI.selL=null;UI.layer='base';
+ save();renderAll();showHelp();
+}
+/* ================= 이벤트 ================= */
+function act(a,ds){
+ switch(a){
+  case 'selD':UI.selD=ds.d;UI.selL=null;UI.tab='info';renderAll();$('#pbody').scrollTop=0;break;
+  case 'selL':UI.selL=ds.l;UI.selD=LMAP[ds.l].d;UI.tab='info';renderAll();{const el=document.getElementById('L-'+ds.l);if(el)el.scrollIntoView({block:'nearest',behavior:'smooth'})}break;
+  case 'clearD':UI.selD=null;UI.selL=null;renderAll();break;
+  case 'tab':UI.tab=ds.v;renderPanel();break;
+  case 'layer':UI.layer=ds.v;renderLayerbar();renderLegend();renderMap();break;
+  case 'buy':confirmBuy(ds.l);break;
+  case 'doBuy':doBuy(ds.l);break;
+  case 'sell':confirmSell(ds.l);break;
+  case 'doSell':doSell(ds.l);break;
+  case 'live':G.resident=ds.l;save();renderAll();toast('⭐ 이 집에서 살기로 했어요!');break;
+  case 'next':tryNext();break;
+  case 'forceNext':closeModal();nextYear();break;
+  case 'help':showHelp();break;
+  case 'close':closeModal();break;
+  case 'result':showResult();break;
+  case 'print':window.print();break;
+  case 'again':{const c=G.cfg;G=newGame(c);W=buildWorld(c);UI.selD=null;UI.selL=null;save();closeModal();renderAll();showHelp();break}
+  case 'newsetup':SETUP=null;openSetup();break;
+  case 'cont':{const s=loadSaved();if(s){G=s;W=buildWorld(G.cfg);UI.selD=null;UI.selL=null;closeModal();renderAll()}break}
+  case 'sb':SETUP.budget=+ds.v;openSetup();break;
+  case 'sy':SETUP.years=+ds.v;openSetup();break;
+  case 'sv':SETUP.vol=+ds.v;openSetup();break;
+  case 'rc':SETUP.code=rcode();openSetup();break;
+  case 'w+':{const u=SETUP.w.edu+SETUP.w.cul+SETUP.w.trans+SETUP.w.park;if(u<10&&SETUP.w[ds.k]<10)SETUP.w[ds.k]++;openSetup();break}
+  case 'w-':if(SETUP.w[ds.k]>0)SETUP.w[ds.k]--;openSetup();break;
+  case 'start':startGame();break;
+ }
+}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(t&&!t.disabled)act(t.dataset.act,t.dataset)});
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('.pin')){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
+document.addEventListener('input',e=>{
+ const id=e.target.id;if(!SETUP)return;
+ if(id==='inName')SETUP.name=e.target.value;
+ if(id==='inCode')SETUP.code=e.target.value;
+ if(id==='inBud'){const v=parseFloat(e.target.value);if(v>0)SETUP.budget=Math.round(Math.min(50,Math.max(.5,v))*10000)}
+});
+document.addEventListener('mousemove',e=>{
+ const tip=$('#tip'),el=e.target.closest&&e.target.closest('#map [data-l],#map [data-d]');
+ if(!el||!G||!W){tip.classList.add('hidden');return}
+ let html;
+ if(el.dataset.l){const l=LMAP[el.dataset.l],p=curPrice(l.id);html=`<b>${E(l.name)}</b><br>${fmt(p)} · ${l.size}평`}
+ else{const d=DMAP[el.dataset.d],sc=W.scores[d.id][G.year];html=`<b>${d.e} ${d.name}</b><br>교육 ${sc.edu} · 문화 ${sc.cul} · 교통 ${sc.trans} · 공원 ${sc.park}`}
+ tip.innerHTML=html;tip.classList.remove('hidden');
+ tip.style.left=Math.min(window.innerWidth-270,e.clientX+14)+'px';tip.style.top=(e.clientY+16)+'px';
+});
+/* ================= 시작 ================= */
+(function boot(){
+ const cfg={name:'탐험가',budget:30000,years:8,vol:1,code:'PREVIEW',w:{edu:3,cul:2,trans:3,park:2}};
+ G=newGame(cfg);W=buildWorld(cfg);
+ renderAll();openSetup();
+})();
+</script>
+</body>
+</html>

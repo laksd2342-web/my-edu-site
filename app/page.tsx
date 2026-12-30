@@ -44,6 +44,7 @@ export default function Home() {
     "5단원. 생명 기술",
     "6. 담임용 웹앱",
     "7. 서논술형 평가도구",
+    "8. 가정단원",
   ];
 
   // 수업 자료 데이터 (여기에 자료를 계속 추가하시면 됩니다)
@@ -239,6 +240,18 @@ export default function Home() {
       featured: true,
       actionLabel: "사이트 열기",
     },
+    {
+      id: 19,
+      title: "주거 시뮬레이션",
+      unit: "8. 가정단원",
+      type: "웹앱",
+      subInfo: "웹앱 · 주거 공간 구성 및 시뮬레이션",
+      thumbnail: "",
+      badge: "가정",
+      link: "/housing-simulation.html",
+      featured: true,
+      folder: "1. 주(宙)",
+    },
   ];
 
   // 선택된 단원과 유형에 맞춰 자료 필터링
@@ -248,28 +261,53 @@ export default function Home() {
     return matchUnit && matchType;
   });
 
-  const folderCard: FolderCard = {
-    id: 16,
-    title: ORTHOGRAPHIC_FOLDER_NAME,
-    type: "웹앱",
-    subInfo: "폴더 · 정투상도 학습 웹앱 3개",
-    thumbnail: "/images/orthographic-thumb.svg",
-    badge: "폴더",
-    kind: "folder",
-  };
+  const folderCards = filteredMaterials.reduce<Map<string, FolderCard>>(
+    (cards, item) => {
+      if (!item.folder || cards.has(item.folder)) {
+        return cards;
+      }
+
+      const folderItemCount = filteredMaterials.filter(
+        (material) => material.folder === item.folder,
+      ).length;
+      cards.set(item.folder, {
+        id: item.id,
+        title: item.folder,
+        type: "웹앱",
+        subInfo:
+          item.folder === ORTHOGRAPHIC_FOLDER_NAME
+            ? `폴더 · ${item.folder} ${folderItemCount}개`
+            : `폴더 · ${folderItemCount}개 자료`,
+        thumbnail:
+          item.folder === ORTHOGRAPHIC_FOLDER_NAME
+            ? "/images/orthographic-thumb.svg"
+            : undefined,
+        badge: "폴더",
+        kind: "folder",
+      });
+
+      return cards;
+    },
+    new Map(),
+  );
 
   const visibleMaterials: DisplayItem[] = selectedFolder
     ? filteredMaterials.filter((item) => item.folder === selectedFolder)
     : filteredMaterials.reduce<DisplayItem[]>((items, item) => {
-        if (item.folder !== ORTHOGRAPHIC_FOLDER_NAME) {
+        if (!item.folder) {
           items.push(item);
         } else if (
           !items.some(
             (displayItem) =>
-              "kind" in displayItem && displayItem.kind === "folder",
+              "kind" in displayItem &&
+              displayItem.kind === "folder" &&
+              displayItem.title === item.folder,
           )
         ) {
-          items.push(folderCard);
+          const folderCard = folderCards.get(item.folder);
+          if (folderCard) {
+            items.push(folderCard);
+          }
         }
 
         return items;
