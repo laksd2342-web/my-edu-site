@@ -206,6 +206,17 @@ export default function Home() {
       featured: true,
     },
     {
+      id: 18,
+      title: "바둑알까기 자리배치",
+      unit: "6. 담임용 웹앱",
+      type: "웹앱",
+      subInfo: "도구 · 바둑알까기 방식의 학급 자리 배치",
+      thumbnail: "",
+      badge: "담임",
+      link: "/baduk-seat.html",
+      featured: true,
+    },
+    {
       id: 12,
       title: "수업 타이머 & 랜덤 발표 뽑기",
       unit: "6. 담임용 웹앱",
